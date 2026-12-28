@@ -1,14 +1,15 @@
 ---
 // Contact form, sent through Web3Forms (https://docs.web3forms.com). The access key is public by design: it only says which inbox to use.
 // hCaptcha is loaded from its own server only when a visitor starts to use the form.
-import { links } from '../data/home';
+import { links, emails } from '../data/home';
 import { url } from '../lib/url';
 const key = '506f439f-20dd-4193-8f9b-c6bb9d42a961';
 const subjects = ['Job opportunity', 'Research collaboration', 'Other'];
 ---
 <div class="contact-card card-box roomy">
   <p class="lead">Have a role, a project or a question? Write to me.</p>
-  <p class="no-js mt-4">The form needs JavaScript. You can write to me on <a class="link" href={links.linkedin}>LinkedIn</a> instead.</p>
+  <p class="mails">{emails.map((m) => <a class="link" href={`mailto:${m}`}>{m}</a>)}</p>
+  <p class="no-js mt-4">The form needs JavaScript. You can write to me by email or on <a class="link" href={links.linkedin}>LinkedIn</a> instead.</p>
   <form class="contact-form js-only" novalidate data-key={key} aria-label="Contact me">
     <p class="hint">All fields are required.</p>
     <div class="field"><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="cf-name-e" /><p class="error" id="cf-name-e" data-empty="Please write your name."></p></div>
@@ -94,6 +95,7 @@ const subjects = ['Job opportunity', 'Research collaboration', 'Other'];
 </script>
 
 <style>
+  .mails { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: .8rem; } .mails a { overflow-wrap: anywhere; }
   .contact-card { max-width: 52rem; }
   .lead { font-size: 1.375rem; font-weight: 600; line-height: 1.35; }
 

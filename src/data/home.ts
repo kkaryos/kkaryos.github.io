@@ -6,6 +6,8 @@ export const links = {
   orcid: 'https://orcid.org/0009-0002-6435-9154',
 };
 
+export const emails = ['kyriakos@karyos.eu', 'kyriakos.karyos@cea.fr'];
+
 export const sentence =
   'I develop Monte Carlo simulations and digital twins of neutron instruments, to predict and optimise their performance before construction.';
 
