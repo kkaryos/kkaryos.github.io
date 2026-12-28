@@ -16,7 +16,7 @@
   /* "Morning sky": one gradient that scrolls with the page. On the homepage it runs over the full height (sky to sunrise);
      elsewhere it fades to the plain page colour within the first screen. Sections have no background of their own. */
   body { background: var(--bg-mid) linear-gradient(var(--bg-top), var(--bg-mid)) 0 0 / 100% 100svh no-repeat; color: var(--ink); font-family: var(--font-sans); line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip; }
-  body.home { background: var(--bg-end) linear-gradient(var(--bg-top), var(--bg-mid) 60%, var(--bg-end) calc(100% - 6rem)); }
+  body.home { position: relative; background: var(--bg-end) linear-gradient(var(--bg-top), var(--bg-mid) 60%, var(--bg-end) calc(100% - 6rem)); }
   /* short pages fill the window, with the footer at the bottom */
   body { display: flex; flex-direction: column; min-height: 100svh; } main { flex: 1 0 auto; width: 100%; }
   h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
@@ -148,3 +148,12 @@
 @media (min-width: 64rem) { .sci.one text { font-size: 18px; } }
 .page-head .sim { background: var(--card); box-shadow: inset 0 0 0 1px var(--card-line); color: var(--ink); }
 @media (max-width: 47.99rem) { .card-box .sci:not(.one):not(.big) text { font-size: 24px; } .fig-card .sci text { font-size: 22px !important; } }
+
+/* figures that draw themselves (src/lib/drawFigures.ts) */
+[data-beam] { visibility: hidden; }
+.traveller .t-core { fill: var(--neutron) !important; stroke: var(--neutron-edge); stroke-width: 2; } .traveller .t-halo { fill: var(--neutron) !important; opacity: .32; }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js main svg[data-draw='wait'] { opacity: 0; }
+  .js main :is(svg.sci, .given svg, .fig-card svg):not([data-draw]) { animation: fig-wait .01s 2s backwards; } /* shown anyway if the script does not run */
+}
+@keyframes fig-wait { from { opacity: 0; } }

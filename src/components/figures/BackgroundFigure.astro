@@ -32,6 +32,7 @@ const label = 'Side view of one channel. Neutrons leave the sample inside the cr
     <path d={head(beam[1][0], beam[1][1], 15, .37)} class="useful-fill" /><path d={head(beam[1][1], beam[1][2], 17)} class="useful-fill" />
     <path d={line(at(86.8 - 3.4, 2.73), at(86.8 + 3.4, -2.73))} class="crystal" />
     <rect {...box(-.7, .7, -1.2, 1.2)} class="ink" />
+    <path data-beam d={line(...beam[1])} />
     {simple ? (
       <g><text x="0" y="78">Sample</text><text x="418" y="78" text-anchor="middle">Analyser</text><text x="418" y="272" text-anchor="middle">Detector tube</text></g>
     ) : (

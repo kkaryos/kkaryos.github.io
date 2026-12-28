@@ -4,8 +4,9 @@
 // where the neutron passes) and [data-tube] (the detector). Decorative; the page is complete without it.
 ---
 <svg class="journey-route" aria-hidden="true" focusable="false">
-  <path class="ahead" /><path class="behind" /><g class="crystals"></g>
-  <g class="neutron-dot"><circle r="11" /></g>
+  <defs><radialGradient id="neutron-glow"><stop offset=".3" class="g0" /><stop offset=".62" class="g1" /><stop offset="1" class="g2" /></radialGradient></defs>
+  <path class="ahead" /><path class="behind" /><g class="crystals"></g><g class="trail"></g>
+  <g class="neutron-dot"><g class="float"><circle class="halo" r="30" fill="url(#neutron-glow)" /><circle class="core" r="11" /></g></g>
 </svg>
 
 <script>
@@ -13,6 +14,7 @@
   const svg = box.querySelector<SVGSVGElement>('.journey-route')!;
   const ahead = svg.querySelector<SVGPathElement>('.ahead')!, behind = svg.querySelector<SVGPathElement>('.behind')!;
   const crystals = svg.querySelector('.crystals')!, dot = svg.querySelector<SVGGElement>('.neutron-dot')!;
+  const core = dot.querySelector('.core')!, halo = dot.querySelector('.halo')!, trail = svg.querySelector('.trail')!;
   const start = box.querySelector<HTMLElement>('[data-start]')!, tube = box.querySelector<SVGElement>('[data-tube]')!;
   const steps = [...box.querySelectorAll<HTMLElement>('[data-step]')];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)'), wide = matchMedia('(min-width: 64rem)');
@@ -23,6 +25,16 @@
   let hits: { el: SVGElement; at: number }[] = [];
   let radius = [18, 12]; // beside the name, and on the way
   let total = 0, now = -1, frame = 0, last = 0;
+  let speed = 0, tail = 0, way = 1;          // speed along the route, end of the trail, direction of flight
+  let road: { x: number; y: number }[] = []; // the route, one point every STEP pixels
+  const STEP = 4, PIECES = 12, DELAY = .22;  // DELAY: how far the neutron stays behind the scrolling, in seconds
+  const pieces = Array.from({ length: PIECES }, (_, i) => {
+    const el = document.createElementNS(NS, 'path');
+    el.style.opacity = (((i + 1) / PIECES) ** 1.6 * .9).toFixed(3); // fades towards the end
+    el.style.strokeWidth = (1.5 + (3.5 * (i + 1)) / PIECES).toFixed(2);
+    trail.append(el);
+    return el;
+  });
 
   /** Straight flights with rounded turns; a crystal is a sharp turn. Also returns the distance to every point. */
   function draw(points: Point[]) {
@@ -65,18 +77,22 @@
     const ty = t.top - o.top + t.height / 2, side = big && steps[steps.length - 1].dataset.step !== 'left', tx = (side ? t.right : t.left) - o.left; // side: the neutron comes from the right
     points.push({ x: x(steps.length - 1), y: ty, r: side ? 70 : big ? 34 : 16 }, { x: tx + (side ? -.35 : .35) * t.width, y: ty });
 
-    const route = draw(points);
+    const route = draw(points), before = total;
     total = route.total;
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.style.height = `${H}px`;
     ahead.setAttribute('d', route.d); behind.setAttribute('d', route.d);
+    road = Array.from({ length: Math.ceil(total / STEP) + 1 }, (_, i) => { const q = ahead.getPointAtLength(Math.min(total, i * STEP)); return { x: q.x, y: q.y }; });
     radius = big ? [18, 12] : [13, W < 768 ? 7.5 : 10];
     hits = [];
     crystals.replaceChildren(...points.flatMap((p, i) => {
       if (!p.crystal) return [];
-      const el = document.createElementNS(NS, 'path');
-      el.setAttribute('d', `M${[0, 1, 2, 3, 4, 5].map((k) => `${(p.x + size * Math.sin((k * Math.PI) / 3)).toFixed(1)} ${(p.y - size * Math.cos((k * Math.PI) / 3)).toFixed(1)}`).join('L')}Z`);
-      hits.push({ el, at: route.at[i] });
-      return [el];
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+      const hex = `M${[0, 1, 2, 3, 4, 5].map((k) => `${(size * Math.sin((k * Math.PI) / 3)).toFixed(1)} ${(-size * Math.cos((k * Math.PI) / 3)).toFixed(1)}`).join('L')}Z`;
+      const wave = big ? `<circle class="wave" r="${size.toFixed(1)}" />`.repeat(3) : ''; // no waves on phones
+      g.innerHTML = `${wave}<g class="gem"><path class="empty" d="${hex}" /><path class="full" d="${hex}" /></g>`;
+      hits.push({ el: g, at: route.at[i] });
+      return [g];
     }));
 
     // keep the neutron in view: each turn happens at a chosen height in the window
@@ -87,7 +103,9 @@
     keys.push([end, total]);
     for (let i = keys.length - 2; i > 0; i--) keys[i][0] = Math.min(keys[i][0], keys[i + 1][0] - 30);
     svg.classList.add('ready');
-    now = target(); paint();
+    if (now < 0) { now = target(); tail = now; } // first time: already in place, afterwards it always glides
+    else { now *= total / before; tail *= total / before; }
+    paint(); wake();
   }
 
   const target = () => {
@@ -98,22 +116,46 @@
     const [a, b] = [keys[i - 1], keys[i]];
     return a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]);
   };
+  const place = (s: number) => {
+    const f = Math.min(total, Math.max(0, s)) / STEP, i = Math.min(road.length - 2, Math.floor(f)), a = road[i], b = road[i + 1], k = Math.min(1, f - i);
+    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
+  };
   function paint() {
-    const flown = reduce.matches ? 0 : now, p = ahead.getPointAtLength(flown); // without motion it stays beside the name
-    dot.firstElementChild!.setAttribute('r', (radius[1] + (radius[0] - radius[1]) * Math.max(0, 1 - flown / 120)).toFixed(1));
-    dot.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
-    behind.style.strokeDasharray = `${now.toFixed(1)} ${total + 10}`;
-    hits.forEach((h) => h.el.classList.toggle('hit', now >= h.at - 2));
-    box.classList.toggle('detected', now >= total - 3);
+    const flown = reduce.matches ? 0 : now, p = place(flown); // without motion it stays beside the name
+    const r = radius[1] + (radius[0] - radius[1]) * Math.max(0, 1 - flown / 120);
+    core.setAttribute('r', r.toFixed(1)); halo.setAttribute('r', (r * (wide.matches ? 2.6 : 2.1)).toFixed(1));
+    dot.setAttribute('transform', `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
+    if (!reduce.matches) pieces.forEach((el, i) => {
+      const a = tail + ((now - tail) * i) / PIECES, b = tail + ((now - tail) * (i + 1)) / PIECES, n = Math.max(1, Math.ceil(Math.abs(b - a) / 6));
+      let d = '';
+      for (let k = 0; k <= n; k++) { const q = place(a + ((b - a) * k) / n); d += `${k ? 'L' : 'M'}${q.x.toFixed(1)} ${q.y.toFixed(1)}`; }
+      el.setAttribute('d', d);
+    });
+    hits.forEach((h) => h.el.classList.toggle('hit', reduce.matches || now >= h.at - 2));
+    box.classList.toggle('detected', reduce.matches || now >= total - 3);
   }
-  // glide to the place that belongs to the scroll position; scrolling itself is never touched
+  // Glide to the place that belongs to the scroll position, with a gentle start and stop (a damped spring
+  // without overshoot). Scrolling itself is never touched.
   function glide(time: number) {
-    const goal = target(), dt = Math.min(50, time - last); last = time;
-    now += (goal - now) * (1 - Math.exp(-dt / 80));
-    if (Math.abs(goal - now) < .4) { now = goal; frame = 0; } else frame = requestAnimationFrame(glide);
+    const goal = target(), dt = Math.min(.05, Math.max(.001, (time - last) / 1000)), w = 2 / DELAY; last = time;
+    const gap = now - goal, pull = (speed + w * gap) * dt, fade = Math.exp(-w * dt);
+    now = goal + (gap + pull) * fade; speed = (speed - w * pull) * fade;
+    if (Math.abs(speed) > 20) way = Math.sign(speed);
+    const long = wide.matches ? 420 : 150, rest = wide.matches ? 70 : 28; // longest trail, and the short one that stays
+    tail += (Math.min(total, Math.max(0, now - way * rest)) - tail) * (1 - Math.exp(-dt / .4));
+    tail = Math.min(now + long, Math.max(now - long, tail));
+    const still = Math.abs(goal - now) < .3 && Math.abs(speed) < 2;
+    if (still) { now = goal; speed = 0; }
+    const settled = Math.abs(Math.min(total, Math.max(0, now - way * rest)) - tail) < .5;
     paint();
+    frame = still && settled ? 0 : requestAnimationFrame(glide);
+    if (still) { // floats only while it waits on the screen
+      const y = box.getBoundingClientRect().top + place(now).y;
+      dot.classList.toggle('waiting', y > -40 && y < innerHeight + 40);
+    } else dot.classList.remove('waiting');
   }
-  addEventListener('scroll', () => { if (!frame && !reduce.matches) { last = performance.now(); frame = requestAnimationFrame(glide); } }, { passive: true });
+  function wake() { if (!frame && !reduce.matches) { last = performance.now(); frame = requestAnimationFrame(glide); } }
+  addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', measure);
   reduce.addEventListener('change', measure);
   new ResizeObserver(measure).observe(box);
@@ -129,10 +171,30 @@
   .journey-route.ready { visibility: visible; }
   .journey-route path { fill: none; stroke: var(--route); stroke-linecap: round; stroke-linejoin: round; }
   .journey-route .ahead { stroke-width: 2.5; stroke-dasharray: .1 9; opacity: .75; }
-  .journey-route .behind { stroke-width: 3; }
-  .journey-route .crystals path { fill: var(--card); stroke-width: 2; transition: fill .35s; }
-  .journey-route .crystals path.hit { fill: var(--crystal); }
-  .neutron-dot circle { fill: var(--neutron); stroke: var(--neutron-edge); stroke-width: 2.5; }
+  .journey-route .behind { stroke-width: 3; display: none; }
+  .journey-route .trail path { stroke-linecap: butt; }
+
+  /* a crystal that is hit fills, gives one small bounce and sends out three waves */
+  .crystals .gem, .crystals .wave { transform-box: fill-box; transform-origin: center; }
+  .journey-route .crystals .empty { fill: var(--card); stroke-width: 2; }
+  .journey-route .crystals .full { fill: var(--crystal); stroke-width: 2; opacity: 0; transition: opacity .6s ease-in-out; }
+  .crystals .hit .full { opacity: 1; }
+  .crystals .hit .gem { animation: gem-bounce .9s ease-in-out 1; }
+  .crystals .wave { fill: none; stroke: var(--route); stroke-width: 1.5; vector-effect: non-scaling-stroke; opacity: 0; }
+  .crystals .hit .wave { animation: gem-wave 2.2s cubic-bezier(.2, .6, .4, 1) 1 both; }
+  .crystals .hit .wave:nth-child(2) { animation-delay: .3s; } .crystals .hit .wave:nth-child(3) { animation-delay: .6s; }
+  @keyframes gem-bounce { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.16); } }
+  @keyframes gem-wave { 0% { transform: scale(.8); opacity: 0; } 15% { opacity: .6; } 100% { transform: scale(3.4); opacity: 0; } }
+
+  .neutron-dot .core { fill: var(--neutron); stroke: var(--neutron-edge); stroke-width: 2.5; }
+  #neutron-glow stop { stop-color: var(--neutron); } #neutron-glow .g0 { stop-opacity: .75; } #neutron-glow .g1 { stop-opacity: .28; } #neutron-glow .g2 { stop-opacity: 0; }
+  .neutron-dot .float { animation: neutron-float 5.5s ease-in-out infinite paused; }
+  .neutron-dot.waiting .float { animation-play-state: running; }
+  @keyframes neutron-float { 0%, 100% { transform: translate(0, 0); } 30% { transform: translate(1.5px, -4px); } 70% { transform: translate(-1.5px, 3px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .journey-route .behind { display: inline; } .journey-route .trail { display: none; }
+    .crystals .hit .gem, .crystals .hit .wave, .neutron-dot .float { animation: none; } .journey-route .crystals .full { transition: none; }
+  }
 
   .tube { display: block; width: min(20rem, 100%); height: auto; overflow: visible; }
   .tube .glow { fill: var(--neutron); opacity: 0; transition: opacity .4s; }

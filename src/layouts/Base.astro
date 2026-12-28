@@ -46,6 +46,8 @@ const current = (h: string) => h === here ? 'page' : h === url('/projects/') && 
       <small>Logos belong to their respective owners.</small>
     </footer>
     <script>
+      import { drawFigures } from '../lib/drawFigures';
+      drawFigures();
       const root = document.documentElement;
       const button = document.querySelector<HTMLButtonElement>('.theme')!;
       const label = () => button.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} mode`);

@@ -26,6 +26,7 @@ const s = at(0, 0, 0), from = at(x1, 0, 0);
   {lit.map((a) => { const p = ch(a, 86.8, 0, 0), q = ch(a, land, 0, -50); return <Fragment><path d={line(s, p, q)} class="useful thin" /><path d={head(s, p, 12, .6)} class="useful-fill" /><path d={head(p, q, 12)} class="useful-fill" /></Fragment>; })}
   {angles.map((a) => <path d={plate(a)} class="plate-edge" />)}{angles.map((a) => <path d={plate(a)} class="plate" />)}
   <circle cx={s[0]} cy={s[1]} r="6" class="ink" />
+  <path data-beam d={line(from, s, ch(lit[0], 86.8, 0, 0), ch(lit[0], land, 0, -50))} />
   {simple ? (
     <g><text x="6" y="190">Guide</text><text x={s[0]} y={s[1] - 24} text-anchor="middle">Sample</text><text x="330" y="62" text-anchor="middle">Analysers</text><text x="330" y="298" text-anchor="middle">Detector tubes</text></g>
   ) : (

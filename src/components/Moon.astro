@@ -1,0 +1,10 @@
+<svg class="moon" viewBox="0 0 120 120" aria-hidden="true">
+  <defs><radialGradient id="moon-light"><stop offset=".25" stop-color="var(--white)" stop-opacity=".2" /><stop offset="1" stop-color="var(--white)" stop-opacity="0" /></radialGradient></defs>
+  <circle cx="60" cy="60" r="60" fill="url(#moon-light)" />
+  <path d="M68 36a25 25 0 1 0 17 37a21 21 0 0 1-17-37z" fill="var(--white)" opacity=".92" />
+</svg>
+<style>
+  .moon { display: none; position: absolute; z-index: -1; right: 2.2rem; bottom: 6.5rem; width: 7rem; pointer-events: none; }
+  :global([data-theme='dark']) .moon { display: block; }
+  @media (min-width: 64rem) { .moon { right: 15%; top: 9%; bottom: auto; width: 10rem; } }
+</style>
