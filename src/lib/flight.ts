@@ -270,8 +270,8 @@ function build(root: HTMLElement, portrait: boolean, again: () => void, scroller
 
   const trigger = ScrollTrigger.create({
     animation: tl, scrub: 1, onRefreshInit: layout, onRefresh: render,
-    // large: the track is 4.5 screens long and the picture stays in place. Small: it flies while the picture crosses the window.
-    ...(scroller ? { scroller, trigger: '[data-track]', start: 'top top', end: 'bottom bottom' } : { trigger: stage, start: 'top 60%', end: 'bottom 45%' }),
+    // large: the track is 6 screens long and the picture stays in place. Small: it flies while the picture crosses the window, and during its short stop (.hold).
+    ...(scroller ? { scroller, trigger: '[data-track]', start: 'top top', end: 'bottom bottom' } : { trigger: stage, start: 'top 60%', end: () => `+=${stage.offsetHeight + innerHeight * .15 + parseFloat(getComputedStyle(document.querySelector('[data-hold]')!, '::after').height)}` }),
   });
   render();
 

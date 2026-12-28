@@ -37,7 +37,7 @@ const nearPeaks = [[640, 420, 520], [1130, 350, 560], [1560, 430, 480]];
 ---
 <div class="path-still"><CareerStops /></div>
 
-<div class="compact">
+<div class="hold" data-hold><div class="compact">
 <div class="slot" data-slot><div class="flight" data-flight>
   <div class="stage" data-stage>
     <div class="scenery" aria-hidden="true">
@@ -94,7 +94,7 @@ const nearPeaks = [[640, 420, 520], [1130, 350, 560], [1560, 430, 480]];
         <div class="layer" data-f="1.3" style="z-index:8">
           <!-- size and place are set in flight.ts, so that the whole island fits every screen -->
           <div class="chunk" data-city="0" data-beach style={box(518, 612, 781, 156)}><Island><div class="prop stand" data-stand-a><Standing /></div></Island></div>
-          <svg class="chunk" data-city="1" style={box(390, 530, 1990, 870)} viewBox="390 530 1990 870"><Promenade /><PromenadeFront /></svg>
+          <svg class="chunk" data-city="1" style={box(390, 530, 1990, 870)} viewBox="390 530 1990 870"><g class="quay"><Promenade /><PromenadeFront /></g></svg>
           <svg class="chunk roofs" data-city="2" style={box(-20, 640, 1980, 760)} viewBox="-20 640 1980 760"><ParisRoofs />
             <!-- roof terrace where he lands -->
             <path d="M540 1400V750H950V1400Z" fill="color-mix(in oklab, var(--stone) 74%, var(--navy))" /><path d="M528 742H962V758H528Z" fill="color-mix(in oklab, var(--stone) 90%, var(--white))" /><path d="M540 758H950V768H540Z" fill="var(--navy)" opacity=".25" />
@@ -128,7 +128,7 @@ const nearPeaks = [[640, 420, 520], [1130, 350, 560], [1560, 430, 480]];
   </div>
 </div></div>
 <ol class="texts">{path.map((s, i) => <li data-text={i}><h3 class="display">{s.place}</h3>{s.when && <p class="when">{s.when}</p>}<p>{s.text}</p></li>)}</ol>
-</div>
+</div></div>
 <dialog class="full" data-full aria-label="Career path, larger view"><div class="scroller" data-scroller tabindex="0" aria-label="Scroll to fly"><div class="track" data-track><div class="screen-slot" data-big-slot></div></div></div></dialog>
 
 <script>
@@ -138,6 +138,8 @@ const nearPeaks = [[640, 420, 520], [1130, 350, 560], [1560, 430, 480]];
 
 <style>
   .compact { display: none; }
+  /* the picture stays in place for a moment while it flies, so that the journey is slower */
+  :global(html.flight-on) .hold::after { content: ''; display: block; height: 30svh; } :global(html.flight-on) .hold .compact { position: sticky; top: 6.5rem; }
   :global(html.flight-on) .compact { display: grid; gap: 1.5rem 2.2rem; }
   .slot { aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
   .flight { height: 100%; }
@@ -149,7 +151,7 @@ const nearPeaks = [[640, 420, 520], [1130, 350, 560], [1560, 430, 480]];
   @media (min-width: 64rem) { :global(html.flight-on) .compact { grid-template-columns: 3fr 2fr; } .slot { aspect-ratio: auto; min-height: 27rem; } }
   .full { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--navy); }
   .scroller { height: 100%; overflow-y: auto; overscroll-behavior: contain; outline: none; }
-  .track { height: 450%; } .screen-slot { position: sticky; top: 0; height: 100dvh; }
+  .track { height: 600%; } .screen-slot { position: sticky; top: 0; height: 100dvh; }
   .enlarge { position: absolute; z-index: 18; inset: 0; display: flex; align-items: flex-start; justify-content: flex-end; padding: .7rem; cursor: zoom-in; background: none; border: 0; }
   .enlarge span { background: var(--button); color: var(--on-button); border-radius: 6px; padding: .4rem .8rem; font-size: .9rem; font-weight: 600; }
   .enlarge:focus-visible { outline-offset: -5px; }
@@ -177,7 +179,7 @@ const nearPeaks = [[640, 420, 520], [1130, 350, 560], [1560, 430, 480]];
   .water { position: absolute; left: -10%; right: -10%; top: calc(460 * var(--u)); height: calc(1100 * var(--u)); overflow: hidden; }
   .sea { position: absolute; inset: 0; }
   .sea.day { background: linear-gradient(var(--water-far), var(--water-near) calc(190 * var(--u))); }
-  .sea.late { background: linear-gradient(color-mix(in oklab, var(--late-low) 55%, var(--sea)), var(--sea) calc(170 * var(--u))); opacity: 0; }
+  .sea.late { background: linear-gradient(color-mix(in oklab, var(--late-low) 55%, var(--late-sea)), var(--late-sea) calc(170 * var(--u))); opacity: 0; }
   .sea.dusk { background: linear-gradient(color-mix(in oklab, var(--dusk-low) 60%, var(--sea)), color-mix(in oklab, var(--sea) 45%, var(--navy)) calc(150 * var(--u))); opacity: 0; }
   .waveline { position: absolute; left: 0; width: 1px; top: calc(var(--y) * var(--u)); height: 40px; opacity: .55; will-change: transform; }
   .glitter { position: absolute; top: calc(22 * var(--u)); left: 0; opacity: 0; }
@@ -210,6 +212,10 @@ const nearPeaks = [[640, 420, 520], [1130, 350, 560], [1560, 430, 480]];
   .plane :global(svg) { display: block; width: 100%; overflow: visible; }
   .tilt { transform-origin: 50% 70%; }
   .float { animation: float 3.7s ease-in-out infinite alternate; }
+ /* dark mode: night all the way */
+  :global([data-theme='dark']) .sun { visibility: hidden; } :global([data-theme='dark']) .stars { opacity: 1 !important; }
+  :global([data-theme='dark']) .drift path { fill: color-mix(in oklab, var(--sky) 34%, var(--navy)); }
+  :global([data-theme='dark']) .glitter { left: calc(84.17% - 30 * var(--u)); transform: none !important; opacity: .55 !important; } :global([data-theme='dark']) .glitter i { background: var(--white); }
   .layer :global(.trail-dot) { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px color-mix(in srgb, var(--navy) 45%, transparent); opacity: 0; transition: opacity .3s; }
   .layer :global(.trail-dot.on) { opacity: .95; }
 

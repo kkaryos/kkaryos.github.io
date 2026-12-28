@@ -5,12 +5,12 @@ const stone = `url(#stone-${uid})`;
 const merlons = (x: number, w: number, n: number, size: number) => Array.from({ length: n }, (_, i) => x + (i * (w - size)) / (n - 1));
 const slits = [[1112, 336], [1176, 336], [1132, 398], [1200, 408], [1108, 466], [1170, 474], [1138, 540], [1206, 546], [1104, 604]];
 ---
-<defs><linearGradient id={`stone-${uid}`}><stop offset="0" style="stop-color:color-mix(in oklab, var(--stone) 45%, var(--white))" /><stop offset=".38" style="stop-color:var(--stone)" /><stop offset="1" style="stop-color:color-mix(in oklab, var(--stone) 62%, var(--navy))" /></linearGradient></defs>
-  <g data-layer="landmark">
+<defs><linearGradient id={`stone-${uid}`}><stop offset="0" style="stop-color:color-mix(in oklab, var(--stone) 45%, var(--white))" /><stop offset=".38" style="stop-color:var(--stone)" /><stop offset="1" style="stop-color:color-mix(in oklab, var(--stone) 62%, var(--navy))" /></linearGradient><linearGradient id={`warm-${uid}`} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFB703" stop-opacity=".62" /><stop offset="1" stop-color="#FFB703" stop-opacity=".12" /></linearGradient></defs>
+  <g data-layer="landmark" class="white-tower">
     <!-- turret -->
     <rect x="1112" y="164" width="88" height="86" fill={stone} />
     <rect x="1104" y="156" width="104" height="16" fill={stone} />{merlons(1104, 104, 5, 13).map((x, i) => <rect x={x} y="140" width="13" height="18" fill={`color-mix(in oklab, var(--stone) ${100 - i * 7}%, var(--navy))`} />)}
-    <path d="M1149 190h14v26h-14z" fill="var(--navy)" opacity=".75" />
+    <path class="lamp" d="M1149 190h14v26h-14z" fill="var(--navy)" opacity=".75" />
     <!-- Greek flag, 2:3: nine stripes, white cross on a blue square beside the pole -->
     <path d="M1156 142V56" stroke="var(--navy)" stroke-width="4" stroke-linecap="round" /><circle cx="1156" cy="54" r="4" fill="var(--sun)" />
     <g transform="translate(1158 60)"><rect width="75" height="50" fill="var(--white)" />
@@ -22,7 +22,8 @@ const slits = [[1112, 336], [1176, 336], [1132, 398], [1200, 408], [1108, 466], 
     <path d="M1048 250H1264V276Q1156 292 1048 276Z" fill={stone} />
     {merlons(1048, 216, 9, 16).map((x, i) => <rect x={x} y="228" width="16" height="24" fill={`color-mix(in oklab, var(--stone) ${100 - i * 4}%, var(--navy))`} />)}
     {Array.from({ length: 12 }, (_, i) => <path d={`M${1052 + i * 17.8} ${278 + Math.round(7 * Math.sin(((i + 0.5) / 12) * Math.PI))}v9a7 7 0 0 0 14 0v-9z`} fill="var(--navy)" opacity=".32" />)}
-    {slits.map(([x, y]) => <path d={`M${x} ${y + 26}V${y + 7}a6.500 6.500 0 0 1 13 0V${y + 26}z`} fill="var(--navy)" opacity=".8" />)}
-    <path d="M1144 672V632a14 14 0 0 1 28 0V674z" fill="var(--navy)" opacity=".85" />
+    <path class="uplight" d="M1064 280H1248L1258 662C1230 684 1082 684 1054 662Z" fill={`url(#warm-${uid})`} />
+    {slits.map(([x, y]) => <path class="lamp" d={`M${x} ${y + 26}V${y + 7}a6.500 6.500 0 0 1 13 0V${y + 26}z`} fill="var(--navy)" opacity=".8" />)}
+    <path class="lamp" d="M1144 672V632a14 14 0 0 1 28 0V674z" fill="var(--navy)" opacity=".85" />
     <g stroke="var(--navy)" stroke-width="3" opacity=".16" stroke-linecap="round"><path d="M1078 316h22M1140 312h26M1096 372h30M1160 372h24M1076 436h26M1150 440h28M1212 446h20M1090 510h26M1186 512h24M1072 574h24M1160 588h30M1100 640h22M1214 614h24" /></g>
   </g>

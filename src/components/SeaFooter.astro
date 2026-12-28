@@ -1,0 +1,51 @@
+---
+// The end of every page: a calm sea, a low sun and a paper boat. Text stands only on the blue part.
+import { links } from '../data/home';
+import { url } from '../lib/url';
+const T = 720, N = 7;   // one wave, and how many are drawn side by side (enough for very wide screens)
+const wave = (h: number) => `M0 ${h}` + Array.from({ length: N }, () => `c120 ${-h * 1.3} 240 ${-h * 1.3} 360 0s240 ${h * 1.3} 360 0`).join('') + `V400H0Z`;
+---
+<footer class="site-footer" data-sea>
+  <div class="art-sea" aria-hidden="true">
+    <i class="low-sun"></i>
+    <svg class="low-moon" viewBox="-18 -2 78 78"><path d="M22 1a34 34 0 1 0 34 44a28 28 0 0 1-34-44z" fill="var(--white)" /></svg>
+    <svg class="wave back" width={T * N} height="400" viewBox={`0 0 ${T * N} 400`}><path d={wave(12)} /></svg>
+    <svg class="boat" viewBox="0 0 96 62"><path d="M48 3L70 36H26Z" fill="var(--boat)" /><path d="M48 3L70 36H48Z" fill="var(--boat-shade)" /><path d="M3 28L26 36H70L93 28L76 56H20Z" fill="var(--boat)" /><path d="M48 36H70L93 28L76 56H48Z" fill="var(--boat-shade)" /><path d="M48 3L70 36H26ZM3 28L26 36H70L93 28L76 56H20Z" fill="none" stroke="var(--boat-line)" stroke-width="1.6" stroke-linejoin="round" /></svg>
+    <svg class="wave front" width={T * N} height="400" viewBox={`0 0 ${T * N} 400`}><path d={wave(9)} /></svg>
+    <span class="reflection">{[54, 38, 46, 26].map((w, i) => <i style={`width:${w}px;opacity:${.5 - i * .1}`} />)}</span>
+  </div>
+  <div class="on-sea">
+    <span>Kyriakos Karyos</span>
+    <a href={links.github}>GitHub</a><a href={links.linkedin}>LinkedIn</a><a href={links.orcid}>ORCID</a><a href={url('/privacy/')}>Privacy</a>
+    <small>Logos belong to their respective owners.</small>
+  </div>
+</footer>
+<script>
+  // the sea moves only while it is on the screen
+  const sea = document.querySelector('[data-sea]')!;
+  new IntersectionObserver(([e]) => sea.classList.toggle('on', e.isIntersecting)).observe(sea);
+</script>
+<style>
+  .site-footer { --back: 72px; --front: 100px; position: relative; display: flex; align-items: flex-end; min-height: 220px; padding: calc(var(--front) + 1.2rem) var(--gutter) 1.4rem; color: var(--on-sea); overflow: hidden; }
+  .art-sea { position: absolute; inset: 0; pointer-events: none; }
+  .on-sea { position: relative; background: var(--sea-front); display: flex; flex-wrap: wrap; gap: .35rem 1.5rem; width: 100%; }
+  .on-sea span { margin-right: auto; font-weight: 600; } .on-sea small { width: 100%; font-size: .8125rem; }
+  .on-sea a { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .25em; } .on-sea a:hover { text-decoration-color: currentColor; } .on-sea a:focus-visible { outline-color: var(--on-sea); }
+  .wave { position: absolute; left: 0; max-width: none; } .back { top: var(--back); fill: var(--sea-back); } .front { top: var(--front); fill: var(--sea-front); }
+  .low-sun { position: absolute; left: 62%; top: calc(var(--back) - 34px); width: 92px; height: 92px; margin-left: -46px; border-radius: 50%; background: var(--sun); }
+  .low-moon, .reflection { display: none; position: absolute; left: 62%; } .low-moon { top: 8px; width: 40px; margin-left: -20px; }
+  .reflection { top: calc(var(--back) + 14px); width: 60px; margin-left: -30px; justify-items: center; gap: 7px; } .reflection i { height: 3px; border-radius: 3px; background: var(--white); }
+  :global([data-theme='dark']) { & .low-sun { display: none; } & .low-moon { display: block; } & .reflection { display: grid; } }
+  .boat { position: absolute; left: 24%; top: calc(var(--front) - 38px); width: 76px; overflow: visible; transform-origin: 50% 85%; }
+  .back { animation: sea-left 34s linear infinite; } .front { animation: sea-right 26s linear infinite; } .boat { animation: sea-rock 5.5s ease-in-out infinite alternate; }
+  .site-footer:not(.on) :is(.wave, .boat) { animation-play-state: paused; }
+  @keyframes sea-left { to { transform: translateX(-720px); } } @keyframes sea-right { from { transform: translateX(-720px); } to { transform: none; } }
+  @keyframes sea-rock { from { transform: translateY(2px) rotate(-4deg); } to { transform: translateY(-2px) rotate(4deg); } }
+  @media (max-width: 47.99rem) {
+    .site-footer { --back: 38px; --front: 56px; min-height: 160px; padding-top: calc(var(--front) + .8rem); padding-bottom: .8rem; }
+    .on-sea { gap: .15rem 1.1rem; font-size: .9375rem; } .on-sea span { width: 100%; } .on-sea small { font-size: .75rem; }
+    .low-moon { width: 24px; margin-left: -12px; top: 4px; } .reflection { top: calc(var(--back) + 8px); gap: 4px; scale: .7; } .reflection i:nth-child(n + 3) { display: none; } .low-sun { width: 60px; height: 60px; margin-left: -30px; top: calc(var(--back) - 24px); } .boat { width: 52px; top: calc(var(--front) - 25px); left: 16%; }
+  }
+  @media (prefers-reduced-motion: reduce) { .wave, .boat { animation: none; } }
+  @media print { .art-sea { display: none; } .site-footer { min-height: 0; padding-top: 1rem; color: var(--navy); } }
+</style>

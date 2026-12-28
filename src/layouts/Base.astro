@@ -3,7 +3,7 @@ import '@fontsource-variable/instrument-sans/standard.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import mainFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2?url';
 import '../styles/global.css';
-import { links } from '../data/home';
+import SeaFooter from '../components/SeaFooter.astro';
 import { url } from '../lib/url';
 interface Props { title: string; description: string; social: string; noindex?: boolean; schema?: object }
 const { title, description, social, noindex = false, schema } = Astro.props;
@@ -82,11 +82,7 @@ const current = (h: string) => h === here ? 'page' : h === url('/projects/') && 
       </button>
     </header>
     <main id="main" tabindex="-1"><slot /></main>
-    <footer class="site-footer">
-      <span>Kyriakos Karyos</span>
-      <a href={links.github}>GitHub</a><a href={links.linkedin}>LinkedIn</a><a href={links.orcid}>ORCID</a><a href={url('/privacy/')}>Privacy</a>
-      <small>Logos belong to their respective owners.</small>
-    </footer>
+    <SeaFooter />
     <script>
       import { drawFigures } from '../lib/drawFigures';
       import { edgeLight } from '../lib/edgeLight';

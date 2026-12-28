@@ -34,6 +34,12 @@
   --turquoise: #1FA6A6;
   --tint-strength: 15%;
 
+  /* the sea at the end of every page */
+  --sea-back: var(--turquoise);
+  --sea-front: var(--sea);
+  --on-sea: #FFFFFF;
+  --boat: var(--white); --boat-shade: #DCEBF5; --boat-line: var(--navy);
+
   /* contact form */
   --field-bg: var(--white);
   --field-line: #6B7F99;
@@ -99,6 +105,7 @@
   --late-low: color-mix(in oklab, var(--sunset) 62%, var(--sun));
   --dusk-top: color-mix(in oklab, var(--navy) 72%, var(--sea));
   --dusk-low: color-mix(in oklab, var(--sunset) 72%, var(--sky));
+  --late-sea: var(--sea);
   --cliff: var(--white);
   --cliff-shade: color-mix(in oklab, var(--stone) 72%, var(--sky));
   --water-far: color-mix(in oklab, var(--sea) 82%, var(--sky));
@@ -166,12 +173,21 @@
   --map-3: #7DB8EA;
   --map-4: var(--sky);
   --map-5: var(--white);
-  --day-top: color-mix(in oklab, var(--sea) 70%, var(--navy));
-  --day-low: color-mix(in oklab, var(--sea) 40%, var(--sky));
-  --late-top: color-mix(in oklab, var(--sea) 45%, var(--navy));
-  --late-low: color-mix(in oklab, var(--sunset) 82%, var(--navy));
-  --dusk-top: color-mix(in oklab, var(--navy) 90%, var(--sea));
-  --dusk-low: color-mix(in oklab, var(--sunset) 58%, var(--navy));
-  --cliff: color-mix(in oklab, var(--white) 88%, var(--sea));
-  --water-far: color-mix(in oklab, var(--sea) 80%, var(--navy));
+  --day-top: #050F20;
+  --day-low: color-mix(in oklab, var(--sea) 42%, var(--navy));
+  --late-top: #050F20;
+  --late-low: color-mix(in oklab, var(--sea) 36%, var(--navy));
+  --dusk-top: #050F20;
+  --dusk-low: color-mix(in oklab, var(--sea) 32%, var(--navy));
+  --cliff: color-mix(in oklab, var(--sky) 52%, var(--navy));
+  --water-far: color-mix(in oklab, var(--sea) 34%, #050F20);
+  --cliff-shade: color-mix(in oklab, var(--sky) 30%, var(--navy));
+  --water-near: color-mix(in oklab, var(--sea) 52%, #071A33);
+  --shallow: color-mix(in oklab, var(--sea) 62%, var(--turquoise));
+  --sand: color-mix(in oklab, #EBD9BA 58%, var(--navy));
+  --late-sea: color-mix(in oklab, var(--sea) 40%, #071A33);
+  --sunset: #C4704F;
+  --sea-back: #0F5560;
+  --sea-front: #0A3468;
+  --boat: #DCEBF5; --boat-shade: #A9C3DA; --boat-line: #071A33;
 }
