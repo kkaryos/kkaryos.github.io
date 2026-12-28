@@ -1,5 +1,5 @@
 ---
-// Kyriakos's own drawings, placed in the page as SVG code so that they use the site's font. The files in src/assets stay as delivered.
+// Kyriakos's own drawings, placed in the page as SVG code so that they use the site's font. Only their white background rectangle was removed.
 import cardRaw from '../../assets/tripoli5-memory-card.svg?raw';
 import fullRaw from '../../assets/tripoli5-memory-full.svg?raw';
 interface Props { simple?: boolean; class?: string }
@@ -17,7 +17,8 @@ const altCard = 'Schematic. Left: tables stored for every temperature fill the m
 </div>
 {!simple && <div class="given wide-only" role="img" aria-label={alt}><svg viewBox="14 14 1046 330" aria-hidden="true" set:html={full} /></div>}
 <style>
-  .given { background: #fff; border-radius: 10px; overflow: hidden; } .given svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); }
+  /* directly on the glass; in dark mode on white, because its lines are dark */
+  .given { border-radius: 10px; overflow: hidden; } :global([data-theme='dark']) .given { background: #fff; } .given svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); }
   .two { display: grid; gap: 1rem; } @media (min-width: 30rem) { .two { grid-template-columns: 1fr 1fr; gap: 0; } }
   .wide-only { display: none; } @media (min-width: 64rem) { .wide-only { display: block; } .small-only { display: none; } }
 </style>

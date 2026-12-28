@@ -1,0 +1,25 @@
+---
+// Large, very soft colour shapes behind the glass cards (homepage and Projects page). Decorative.
+// They stay in the window while the page scrolls over them. Soft gradients instead of a blur filter, which would cost much more.
+const shapes = [ // colour, centre x %, centre y %, size in rem, opacity, drift x and y in rem
+  ['sky', 12, 26, 52, .38, 7, 5], ['yellow', 88, 78, 46, .32, -6, -5], ['coral', 72, 20, 40, .28, -7, 4], ['turquoise', 30, 88, 48, .36, 6, -6], ['sky', 58, 56, 38, .25, 5, 6],
+];
+---
+<div class="shapes" aria-hidden="true">{shapes.map(([c, x, y, s, o, dx, dy], i) => <i class={`shape s-${c}`} style={`left:${x}%;top:${y}%;--s:${s}rem;opacity:${o};--dx:${dx}rem;--dy:${dy}rem;--d:${-i * 7}s`} />)}</div>
+<script>
+  // the shapes rest while the page scrolls, which keeps scrolling smooth
+  const shapes = document.querySelector('.shapes')!;
+  let timer = 0;
+  addEventListener('scroll', () => { shapes.classList.add('rest'); clearTimeout(timer); timer = window.setTimeout(() => shapes.classList.remove('rest'), 200); }, { passive: true });
+</script>
+<style>
+  .shapes { position: fixed; z-index: -1; inset: 0; height: 100lvh; overflow: hidden; pointer-events: none; }
+  /* in small steps (8 per second), so that the glass is not redrawn more often than needed */
+  .shape { position: absolute; width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); border-radius: 50%; animation: shape-drift 40s steps(80) var(--d) infinite;
+    background: radial-gradient(closest-side, var(--c) 0%, color-mix(in srgb, var(--c) 92%, transparent) 25%, color-mix(in srgb, var(--c) 55%, transparent) 55%, color-mix(in srgb, var(--c) 16%, transparent) 80%, transparent); }
+  .rest .shape { animation-play-state: paused; }
+  .s-sky { --c: var(--shape-sky); } .s-yellow { --c: var(--shape-yellow); } .s-coral { --c: var(--shape-coral); } .s-turquoise { --c: var(--shape-turquoise); }
+  @keyframes shape-drift { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(var(--dx), calc(var(--dy) * .3)); } 50% { transform: translate(calc(var(--dx) * .7), var(--dy)); } 75% { transform: translate(calc(var(--dx) * -.4), calc(var(--dy) * .6)); } }
+  @media (max-width: 47.99rem) { .shape { animation: none; width: calc(var(--s) * .62); height: calc(var(--s) * .62); margin: calc(var(--s) * -.31) 0 0 calc(var(--s) * -.31); } }
+  @media (prefers-reduced-motion: reduce) { .shape { animation: none; } }
+</style>

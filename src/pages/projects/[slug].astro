@@ -31,7 +31,7 @@ const next = projects[(i + 1) % projects.length];
         <div class="head-text">
           {p.meta && <p class="max-w-[44ch] text-lg text-soft">{p.meta}</p>}
           {p.notice && <p class="mt-6 max-w-[44ch] text-lg"><span class="sim">Simulated</span>{p.notice}</p>}
-          {p.buttons.length > 0 && <div class="mt-8 flex flex-wrap gap-3">{p.buttons.map(([label, href], n) => <a class:list={['btn', n ? 'btn-line' : 'btn-solid']} href={href}>{label}</a>)}</div>}
+          {p.buttons.length > 0 && <div class="mt-8 flex flex-wrap gap-3">{p.buttons.map(([label, href], n) => <a class:list={['btn', n ? 'btn-line' : 'btn-solid']} href={href.startsWith('/') ? url(href) : href}>{label}</a>)}</div>}
         </div>
         <figure id="project-figure">
           {p.slug === 'fantastic'
@@ -59,7 +59,7 @@ const next = projects[(i + 1) % projects.length];
         <div class="mt-8 flex flex-wrap gap-3"><a class="btn btn-solid" href={links.demo}>Open the 3D demo</a><a class="btn btn-line" href="https://github.com/kkaryos/fantastic_app">See the demo code</a></div></div></section>
     )}
 
-    {p.result.length > 0 && <section class="pad pb-4"><div class="card-box roomy"><h2 class="text-xl font-semibold">The result</h2>{p.result.map((t) => <p class="mt-5 max-w-[44ch] text-2xl leading-snug font-semibold md:text-3xl" set:html={t} />)}</div></section>}
+    {p.result.length > 0 && <section class="pad pb-4"><div class="card-box calm roomy"><h2 class="text-xl font-semibold">The result</h2>{p.result.map((t) => <p class="mt-5 max-w-[44ch] text-2xl leading-snug font-semibold md:text-3xl" set:html={t} />)}</div></section>}
 
     <section class="pad pt-16 md:pt-24" aria-labelledby="h-spec">
       <h2 id="h-spec" class="display text-5xl md:text-7xl">Technical details</h2>

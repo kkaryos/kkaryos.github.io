@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import OneNeutron from '../components/OneNeutron.astro';
+import Shapes from '../components/Shapes.astro';
 import Sky from '../components/Sky.astro';
 import Moon from '../components/Moon.astro';
 import MadeWith from '../components/MadeWith.astro';
@@ -19,6 +20,7 @@ const portrait = Object.values(import.meta.glob<{ default: ImageMetadata }>('../
 <Base title="Kyriakos Karyos: simulation and scientific software" social="home"
   description="Monte Carlo simulation, digital twins and design optimisation of neutron instruments. Python, C++ and high-performance computing.">
 
+  <Shapes />
   <Sky />
   <div data-journey>
   <OneNeutron />
