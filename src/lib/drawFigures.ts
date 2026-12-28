@@ -62,6 +62,12 @@ const watch = new IntersectionObserver((entries) => entries.forEach(({ isInterse
 export function drawFigures() {
   document.querySelectorAll<SVGSVGElement>(FIGURES).forEach((svg) => {
     if (svg.dataset.draw) return;
+    // the figure that grew out of a card is already complete; only its neutron flies
+    if (document.documentElement.classList.contains('arrived') && svg.closest('#project-figure')) {
+      svg.dataset.draw = 'done';
+      if (!calm.matches) setTimeout(() => fly(svg), 1000);
+      return;
+    }
     svg.dataset.draw = calm.matches ? 'done' : 'wait';
     if (!calm.matches) watch.observe(svg);
   });

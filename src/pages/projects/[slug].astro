@@ -33,7 +33,7 @@ const next = projects[(i + 1) % projects.length];
           {p.notice && <p class="mt-6 max-w-[44ch] text-lg"><span class="sim">Simulated</span>{p.notice}</p>}
           {p.buttons.length > 0 && <div class="mt-8 flex flex-wrap gap-3">{p.buttons.map(([label, href], n) => <a class:list={['btn', n ? 'btn-line' : 'btn-solid']} href={href}>{label}</a>)}</div>}
         </div>
-        <figure>
+        <figure id="project-figure">
           {p.slug === 'fantastic'
             ? <><Image src={demo} alt="3D model of the instrument: a ring of crystals and detectors around the sample." widths={[480, 900, 1400, 2000, 2700]} quality={88} sizes="(min-width: 64rem) 55vw, 100vw" class="shot" loading="eager" /><figcaption>The instrument in the 3D demo. The neutron paths are illustrative and are not measurements.</figcaption></>
             : <><div class="card-box fig-card"><Full /></div><figcaption>{p.caption}</figcaption></>}

@@ -157,3 +157,12 @@
   .js main :is(svg.sci, .given svg, .fig-card svg):not([data-draw]) { animation: fig-wait .01s 2s backwards; } /* shown anyway if the script does not run */
 }
 @keyframes fig-wait { from { opacity: 0; } }
+
+/* page changes: the browser's own View Transitions, 250 ms cross-fade; browsers without them simply change the page */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .25s; animation-timing-function: ease-in-out; }
+::view-transition-group(project-figure) { animation-duration: .6s; animation-timing-function: cubic-bezier(.45, .05, .25, 1); }
+::view-transition-old(project-figure), ::view-transition-new(project-figure) { animation-duration: .6s; height: 100%; width: 100%; object-fit: contain; }
+
+/* a project card can be clicked anywhere; its other links stay on top */
+.whole { position: relative; } .whole .link.main::after { content: ''; position: absolute; inset: 0; border-radius: 14px; } .whole a:not(.main) { position: relative; z-index: 1; }

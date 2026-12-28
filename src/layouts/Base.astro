@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/instrument-sans/standard.css';
 import '@fontsource/ibm-plex-mono/latin-400.css';
+import mainFont from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-standard-normal.woff2?url';
 import '../styles/global.css';
 import { links } from '../data/home';
 import { url } from '../lib/url';
@@ -25,9 +26,42 @@ const current = (h: string) => h === here ? 'page' : h === url('/projects/') && 
     <meta property="og:type" content="website" />
     {Astro.site ? <link rel="canonical" href={new URL(here, Astro.site).href} /> : <meta name="robots" content="noindex" />}
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
+    {here.startsWith(url('/projects/')) && here !== url('/projects/') && <link rel="expect" href="#project-figure" blocking="render" />}
     <script is:inline>
       document.documentElement.classList.add('js');
       try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+    </script>
+    <script is:inline data-home={url('/')}>
+      // Page changes use the browser's own View Transitions (rules in global.css). When a project card is followed,
+      // its figure and the figure of the project page share one name, so that one grows into the other, and back.
+      (() => {
+        const root = document.documentElement, clean = (p) => p.replace(/\/?$/, '/'), here = clean(location.pathname);
+        const seen = (el) => { const r = el && el.getBoundingClientRect(); return r && r.width && r.bottom > 60 && r.top < innerHeight ? el : null; };
+        const inCard = (path) => { for (const a of document.querySelectorAll('.card-box a[href]')) if (a.origin === location.origin && clean(a.pathname) === path) { const f = seen(a.closest('.card-box').querySelector('.art, .model')); if (f) return f; } return null; };
+        const onPage = () => { const f = document.getElementById('project-figure'); return f && [...f.querySelectorAll('img, svg.sci, .given')].map(seen).find(Boolean); };
+        const find = (other) => onPage() || inCard(other);
+        const name = (el, vt) => { el.style.viewTransitionName = 'project-figure'; vt.finished.finally(() => { el.style.viewTransitionName = ''; }); };
+        try { if (sessionStorage.getItem('grow') === here) root.classList.add('arrived'); sessionStorage.removeItem('grow'); } catch {}
+        addEventListener('pageswap', (e) => {
+          const to = e.viewTransition && e.activation && e.activation.entry && e.activation.entry.url;
+          if (!to) return;
+          const path = clean(new URL(to).pathname), el = find(path);
+          if (!el) return;
+          name(el, e.viewTransition);
+          try { sessionStorage.setItem('grow', path); } catch {}
+        });
+        addEventListener('pagereveal', (e) => {
+          const from = e.viewTransition && window.navigation && navigation.activation && navigation.activation.from && navigation.activation.from.url;
+          let grow = root.classList.contains('arrived');
+          try { grow = grow || sessionStorage.getItem('grow') === here; sessionStorage.removeItem('grow'); } catch {} // page kept in memory
+          if (!from || !grow) return;
+          const el = find(clean(new URL(from).pathname));
+          if (el) name(el, e.viewTransition);
+        });
+        // the opening of the homepage: once per visit
+        try { if (here === clean(document.currentScript.dataset.home) && !sessionStorage.getItem('opened')) { sessionStorage.setItem('opened', '1'); if (!scrollY && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) root.classList.add('opening'); } } catch {}
+      })();
     </script>
   </head>
   <body class={social === 'home' && 'home'}>

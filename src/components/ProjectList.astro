@@ -8,13 +8,13 @@ const { items, heading: H = 'h3' } = Astro.props;
 ---
 <ul class="tiles pad">
   {items.map((p) => (
-    <li class="tile card-box">
+    <li class="tile card-box whole">
       <Art name={p.art} class="art" />
       <div>
         <H class="text-2xl font-bold md:text-3xl">{p.title}</H>
         <p class="mt-3 max-w-[46ch] text-soft">{p.text}</p>
         <p class="tags mt-4">{p.tags.map((t) => <span>{t}</span>)}</p>
-        <p class="mt-5 flex flex-wrap gap-x-6 gap-y-2"><a class="link" href={url(p.href)} aria-label={`Read about this project: ${p.title}`}>Read about this project</a>{p.demo && <a class="link" href={p.demo}>Open the 3D demo</a>}</p>
+        <p class="mt-5 flex flex-wrap gap-x-6 gap-y-2"><a class="link main" href={url(p.href)} aria-label={`Read about this project: ${p.title}`}>Read about this project</a>{p.demo && <a class="link" href={p.demo}>Open the 3D demo</a>}</p>
         <MadeWith at={p.at} tool={p.tool} verb={p.verb} />
       </div>
     </li>
