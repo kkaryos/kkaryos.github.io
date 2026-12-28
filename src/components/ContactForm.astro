@@ -84,6 +84,7 @@ const subjects = ['Job opportunity', 'Research collaboration', 'Other'];
       if (!r.ok || answer.success !== true) throw new Error('not confirmed');
       form.reset();
       say('Thank you, your message was sent.', 'good');
+      document.dispatchEvent(new Event('message-sent')); // the light runs once around the form
       const tube = document.querySelector('[data-tube]');
       if (tube) { tube.classList.remove('flash'); tube.getBoundingClientRect(); tube.classList.add('flash'); }
     } catch { fail(); } finally {

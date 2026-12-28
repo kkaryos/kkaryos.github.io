@@ -50,6 +50,9 @@
   --on-tag: var(--navy);
 
   /* follow one neutron */
+  /* the light that runs around a card */
+  --edge-head: #FFB703;
+  --edge-tail: #0067C5;
   --neutron: var(--sun);
   --neutron-edge: var(--navy);
   --route: var(--sea);
@@ -135,6 +138,7 @@
   --on-button: var(--navy);
   --tag: #21497A;
   --on-tag: var(--sky);
+  --edge-tail: #BDE6FF;
   --neutron-edge: var(--white);
   --route: color-mix(in oklab, var(--sea) 45%, var(--sky));
   --slow: var(--sky);

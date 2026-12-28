@@ -136,16 +136,15 @@
 }
 
 /* Official logos */
-.made { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; margin-top: 1.6rem; font-size: .9375rem; }
+.made { display: grid; gap: .8rem; margin-top: 1.6rem; font-size: .9375rem; }
 .made p { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.1rem; min-height: 2.5rem; } .made p > span { color: var(--soft); }
-.made p + p { padding-left: 1.4rem; border-left: 1px solid var(--soft); }
 .logo { display: inline-flex; align-items: center; } .logo img { display: block; max-width: none; } .logo .on-dark { display: none; }
 .logo-named { gap: .7rem; } .logo-named img { box-sizing: content-box; }
 .logo-text, .logo-named { font-weight: 600; } .logo-text:hover, .logo-named:hover span { text-decoration: underline; text-underline-offset: .3em; }
 [data-theme='dark'] .logo .on-light { display: none; } [data-theme='dark'] .logo .on-dark { display: block; }
 [data-theme='dark'] .logo-chip:not(.logo-named), [data-theme='dark'] .logo-named img { padding: .3rem .5rem; background: #fff; border-radius: 6px; }
 .site-footer small { width: 100%; font-size: .8125rem; }
-@media (max-width: 47.99rem) { .made { display: grid; gap: .6rem; } .made p + p { padding: .6rem 0 0; border-left: 0; border-top: 1px solid var(--line); } }
+@media (max-width: 47.99rem) { .made { gap: .6rem; } .made p:first-child > span { flex-basis: 100%; } .made p + p { padding-top: .6rem; border-top: 1px solid var(--line); } }
 .sci .tube-edge { stroke: var(--tube-edge); stroke-width: 4.6; } .sci .tube { stroke: var(--tube); stroke-width: 3.2; } .sci .tube.on { stroke: var(--art-main); }
 .sci .plate-edge { stroke: var(--art-ink); stroke-width: 4; } .sci .plate { fill: var(--art-accent); stroke: var(--art-accent); stroke-width: 1.8; }
 .sci .guide-side { fill: var(--gas); stroke: var(--art-ink); stroke-width: 1.5; } .sci .guide-lid { fill: var(--sky); stroke: var(--art-ink); stroke-width: 1.5; }
@@ -174,3 +173,16 @@
 
 /* a project card can be clicked anywhere; its other links stay on top */
 .whole { position: relative; } .whole .link.main::after { content: ''; position: absolute; inset: 0; border-radius: 14px; } .whole a:not(.main) { position: relative; z-index: 1; }
+
+/* The light around a card: src/lib/edgeLight.ts */
+.contact-card { position: relative; }
+.card-light { position: absolute; z-index: 2; inset: -1px; pointer-events: none; opacity: 0; transition: opacity var(--out, .5s) ease-in-out; stroke-dashoffset: 100; animation: run-around 4s linear infinite; }
+.card-light.on { opacity: 1; transition-duration: .3s; }
+.card-light-outside { position: absolute; inset: 0; opacity: .35; }
+.card-light svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; fill: none; }
+.card-light-line { stroke-width: 2; } .card-light-glow { stroke-width: 12; filter: blur(12px); }
+.card-light .whole-border, .card-light.still rect:not(.whole-border) { display: none; } .card-light.still .whole-border { display: inline; } .card-light.still { animation: none; }
+.card-light .from { stop-color: var(--edge-tail); } .card-light .to { stop-color: var(--edge-head); }
+@keyframes run-around { to { stroke-dashoffset: 0; } }
+html:not(.edge-ok) .card-box.whole:is(:hover, :focus-within) { border-color: var(--sea); }
+@media print { .card-light { display: none; } }

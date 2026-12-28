@@ -86,7 +86,9 @@ const current = (h: string) => h === here ? 'page' : h === url('/projects/') && 
     </footer>
     <script>
       import { drawFigures } from '../lib/drawFigures';
+      import { edgeLight } from '../lib/edgeLight';
       drawFigures();
+      edgeLight();
       const header = document.querySelector('.site-header')!, onScroll = () => header.classList.toggle('scrolled', scrollY > 8);
       onScroll(); addEventListener('scroll', onScroll, { passive: true });
       const root = document.documentElement;
