@@ -5,10 +5,11 @@ import mainFont from '@fontsource-variable/instrument-sans/files/instrument-sans
 import '../styles/global.css';
 import { links } from '../data/home';
 import { url } from '../lib/url';
-interface Props { title: string; description: string; social: string }
-const { title, description, social } = Astro.props;
+interface Props { title: string; description: string; social: string; noindex?: boolean; schema?: object }
+const { title, description, social, noindex = false, schema } = Astro.props;
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 const image = Astro.site ? new URL(url(`/social/${social}.png`), Astro.site).href : url(`/social/${social}.png`);
+const address = Astro.site && !noindex ? new URL(here, Astro.site).href : undefined; // the page's one official address
 const nav = [['Home', '/'], ['Projects', '/projects/'], ['Research', '/research/'], ['CV', '/cv/'], ['Contact', '/contact/'], ['PDFs', '/pdfs/']].map(([l, h]) => [l, url(h)]);
 const current = (h: string) => h === here ? 'page' : h === url('/projects/') && here.startsWith(h) ? 'true' : undefined;
 ---
@@ -24,7 +25,11 @@ const current = (h: string) => h === here ? 'page' : h === url('/projects/') && 
     <meta property="og:image" content={image} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:type" content="website" />
-    {Astro.site ? <link rel="canonical" href={new URL(here, Astro.site).href} /> : <meta name="robots" content="noindex" />}
+    <meta property="og:site_name" content="Kyriakos Karyos" />
+    {address ? <link rel="canonical" href={address} /> : <meta name="robots" content="noindex" />}
+    {address && <meta property="og:url" content={address} />}
+    {address && <link rel="sitemap" href={url('/sitemap-index.xml')} />}
+    {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />}
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="preload" href={mainFont} as="font" type="font/woff2" crossorigin />
     {here.startsWith(url('/projects/')) && here !== url('/projects/') && <link rel="expect" href="#project-figure" blocking="render" />}

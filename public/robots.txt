@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://karyos.eu/sitemap-index.xml
