@@ -1,13 +1,13 @@
 ---
-// The simplified drawing of each project, for cards. The full versions are on the project pages.
+// The simplified drawing of each project, for cards, on a soft colour panel. The full versions are on the project pages.
 import type { Art } from '../data/home';
 import SpcFigure from './figures/SpcFigure.astro';
 import BackgroundFigure from './figures/BackgroundFigure.astro';
 import SpectrometerFigure from './figures/SpectrometerFigure.astro';
 import UnetFigure from './figures/UnetFigure.astro';
 import TripoliFigure from './figures/TripoliFigure.astro';
-interface Props { name: Art; class?: string }
-const { name, class: cls } = Astro.props;
+interface Props { name: Art }
+const { name } = Astro.props;
 const Figure = { fan: SpectrometerFigure, noise: BackgroundFigure, sharpen: UnetFigure, derivative: TripoliFigure, sphere: SpcFigure }[name];
 ---
-<Figure simple class={cls} />
+<div class:list={['fig-panel', `tint-${name}`]}><Figure simple class="art" /></div>

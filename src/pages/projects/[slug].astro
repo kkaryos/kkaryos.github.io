@@ -36,7 +36,7 @@ const next = projects[(i + 1) % projects.length];
         <figure id="project-figure">
           {p.slug === 'fantastic'
             ? <><Image src={demo} alt="3D model of the instrument: a ring of crystals and detectors around the sample." widths={[480, 900, 1400, 2000, 2700]} quality={88} sizes="(min-width: 64rem) 55vw, 100vw" class="shot" loading="eager" /><figcaption>The instrument in the 3D demo. The neutron paths are illustrative and are not measurements.</figcaption></>
-            : <><div class="card-box fig-card"><Full /></div><figcaption>{p.caption}</figcaption></>}
+            : <><div class="card-box fig-card"><Full /></div>{p.caption && <figcaption>{p.caption}</figcaption>}</>}
         </figure>
       </div>
     </header>

@@ -15,14 +15,14 @@ import tripoli from '../assets/logos/tripoli-5.png';
 export type Name = 'cea' | 'ups' | 'ipp' | 'auth' | 'mcstas' | 'openmc' | 'tripoli' | 'pytorch';
 interface Props { name: Name }
 const all = {
-  cea: { label: 'CEA', href: 'https://www.cea.fr/', h: 40, img: cea, boxed: true },
-  ups: { label: 'Université Paris-Saclay', href: 'https://www.universite-paris-saclay.fr/en', h: 40, img: ups, boxed: true },
-  ipp: { label: 'Institut Polytechnique de Paris', href: 'https://www.ip-paris.fr/en', h: 32, img: ipp, white: ippWhite },
-  auth: { label: 'Aristotle University of Thessaloniki', href: 'https://www.auth.gr/en/', h: 36, img: auth, white: authWhite },
-  mcstas: { label: 'McStas', href: 'https://mcstas.org/', h: 38, img: mcstas },
-  openmc: { label: 'OpenMC', href: 'https://openmc.org/', h: 24, img: openmc },
-  tripoli: { label: 'TRIPOLI-5', href: 'https://tripoli5.asnr.dev/documentation/latest-release/index.html', h: 38, img: tripoli, named: true },
-  pytorch: { label: 'PyTorch', href: 'https://pytorch.org/', h: 26, img: pytorch, white: pytorchWhite },
+  cea: { label: 'CEA', href: 'https://www.cea.fr/', h: 28, img: cea, boxed: true },
+  ups: { label: 'Université Paris-Saclay', href: 'https://www.universite-paris-saclay.fr/en', h: 28, img: ups, boxed: true },
+  ipp: { label: 'Institut Polytechnique de Paris', href: 'https://www.ip-paris.fr/en', h: 28, img: ipp, white: ippWhite },
+  auth: { label: 'Aristotle University of Thessaloniki', href: 'https://www.auth.gr/en/', h: 28, img: auth, white: authWhite },
+  mcstas: { label: 'McStas', href: 'https://mcstas.org/', h: 28, img: mcstas },
+  openmc: { label: 'OpenMC', href: 'https://openmc.org/', h: 28, img: openmc },
+  tripoli: { label: 'TRIPOLI-5', href: 'https://tripoli5.asnr.dev/documentation/latest-release/index.html', h: 28, img: tripoli, named: true },
+  pytorch: { label: 'PyTorch', href: 'https://pytorch.org/', h: 28, img: pytorch, white: pytorchWhite },
 } as Record<Name, { label: string; href: string; h?: number; img?: any; white?: any; named?: boolean; boxed?: boolean }>;
 const l = all[Astro.props.name];
 const pic = async (img: any) => {

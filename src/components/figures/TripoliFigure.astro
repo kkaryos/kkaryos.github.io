@@ -12,7 +12,7 @@ const card = inner(cardRaw), full = inner(fullRaw);
 const alt = 'Schematic. On-the-fly Doppler broadening starts from one cross-section table, so no table is stored for every temperature. Automatic differentiation adds the derivative with respect to temperature.';
 const altCard = 'Schematic. Left: tables stored for every temperature fill the memory. Right: one table is stored, and cross sections at other temperatures are calculated when needed.';
 ---
-<div class:list={['given two', simple ? cls : 'small-only']} role="img" aria-label={altCard}>
+<div class:list={['given two', simple ? [cls, 'simple'] : 'small-only']} role="img" aria-label={altCard}>
   <svg viewBox="8 12 290 292" aria-hidden="true" set:html={card} /><svg viewBox="304 12 290 292" aria-hidden="true" set:html={card} />
 </div>
 {!simple && <div class="given wide-only" role="img" aria-label={alt}><svg viewBox="14 14 1046 330" aria-hidden="true" set:html={full} /></div>}

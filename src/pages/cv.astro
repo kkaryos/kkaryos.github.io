@@ -5,6 +5,7 @@ import Logo from '../components/Logo.astro';
 import { links } from '../data/home';
 import { url } from '../lib/url';
 import { summary, work, education, volunteering, awards, publications, conferences, training, skills, languages, type Row } from '../data/cv';
+const plain = (h: string) => h.replace(/<[^>]+>/g, '');
 const go = (h: string) => h.startsWith('/') ? url(h) : h;
 const menu = [['work', 'Work'], ['education', 'Education'], ['volunteering', 'Volunteering'], ['awards', 'Awards'], ['publications', 'Publications'], ['conferences', 'Conferences'], ['training', 'Training'], ['skills', 'Skills'], ['languages', 'Languages']];
 const timelines = [{ id: 'work', title: 'Work experience', items: work }, { id: 'education', title: 'Education', items: education }, { id: 'volunteering', title: 'Volunteering', items: volunteering }];
@@ -24,25 +25,25 @@ const lists: { id: string; title: string; note?: string; groups: { title?: strin
       {timelines.map((s) => (
         <section id={s.id} aria-labelledby={`h-${s.id}`}>
           <h2 id={`h-${s.id}`} class="display">{s.title}</h2>
-          <ol class="timeline">{s.items.map((e) => (
-            <li class="entry card-box">
+          <ol class="timeline">{s.items.map((e, i) => (
+            <li class:list={['entry card-box', e.more && 'folds']}>
               <p class="when">{e.when}</p>
               <div>
                 <div class="top"><div><h3>{e.title}</h3><p class="org">{e.org}</p>{e.place && <p class="place">{e.place}</p>}</div>{e.logo && <Logo name={e.logo} />}</div>
                 <p class="short">{e.short}</p>
                 {e.links && <p class="links">{e.links.map(([t, h]) => <a class="link" href={go(h)}>{t}</a>)}</p>}
-                {e.more && <details><summary><span class="closed">More details</span><span class="opened">Fewer details</span><span class="sr-only">: {e.title}</span></summary>
-                  <div class="more">{e.more.map((b) => <Fragment>{b.title && <h4>{b.title}</h4>}{b.text && <p set:html={b.text} />}{b.list && <ul>{b.list.map((x) => <li set:html={x} />)}</ul>}</Fragment>)}</div></details>}
+                {e.more && <div class="fold" id={`more-${s.id}-${i}`}><div class="more">{e.more.map((b) => <Fragment>{b.title && <h4>{b.title}</h4>}{b.text && <p set:html={b.text} />}{b.list && <ul>{b.list.map((x) => <li set:html={x} />)}</ul>}</Fragment>)}</div></div>}
               </div>
+              {e.more && <button type="button" class="arrow js-only" aria-expanded="false" aria-controls={`more-${s.id}-${i}`} aria-label={`More details: ${e.title}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg></button>}
             </li>))}</ol>
         </section>))}
       {lists.map((s) => (
         <section id={s.id} aria-labelledby={`h-${s.id}`}>
           <h2 id={`h-${s.id}`} class="display">{s.title}</h2>
           {s.note && <p class="note">{s.note}</p>}
-          {s.groups.map((g) => { const T = g.title ? 'h4' : 'h3'; return <Fragment>
+          {s.groups.map((g, k) => { const T = g.title ? 'h4' : 'h3'; return <Fragment>
             {g.title && <h3 class="group">{g.title}</h3>}{g.note && <p class="note">{g.note}</p>}
-            <ul class="rows card-box">{g.rows.map((r) => <li class="entry"><p class="when">{r.when}</p><div><T class="row-title" set:html={r.title} />{r.note && <p class="org" set:html={r.note} />}{r.links && <p class="links">{r.links.map(([t, h]) => <a class="link" href={h}>{t}</a>)}</p>}{r.more && <details><summary><span class="closed">More details</span><span class="opened">Fewer details</span><span class="sr-only">: <Fragment set:html={r.title} /></span></summary><p class="more org">{r.more}</p></details>}</div></li>)}</ul>
+            <ul class="rows card-box">{g.rows.map((r, i) => <li class:list={['entry', r.more && 'folds']}><p class="when">{r.when}</p><div><T class="row-title" set:html={r.title} />{r.note && <p class="org" set:html={r.note} />}{r.links && <p class="links">{r.links.map(([t, h]) => <a class="link" href={h}>{t}</a>)}</p>}{r.more && <div class="fold" id={`more-${s.id}-${k}-${i}`}><p class="more org">{r.more}</p></div>}</div>{r.more && <button type="button" class="arrow js-only" aria-expanded="false" aria-controls={`more-${s.id}-${k}-${i}`} aria-label={`More details: ${plain(r.title)}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg></button>}</li>)}</ul>
           </Fragment>; })}
         </section>))}
       <section id="skills" aria-labelledby="h-skills"><h2 id="h-skills" class="display">Technical skills</h2>
@@ -59,7 +60,7 @@ const lists: { id: string; title: string; note?: string; groups: { title?: strin
   // The jump menu sits just below the site header, and marks the section being read.
   const header = document.querySelector<HTMLElement>('.site-header')!, nav = document.querySelector<HTMLElement>('.jump')!;
   const links = [...nav.querySelectorAll('a')], parts = links.map((a) => document.getElementById(a.hash.slice(1))!);
-  const place = () => document.documentElement.style.setProperty('--header', `${header.offsetHeight}px`);
+  const place = () => document.documentElement.style.setProperty('--header', `${header.offsetHeight + (parseFloat(getComputedStyle(header).top) || 0)}px`);
   new ResizeObserver(place).observe(header);
   let queued = false;
   const mark = () => {
@@ -75,6 +76,17 @@ const lists: { id: string; title: string; note?: string; groups: { title?: strin
   };
   addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
   mark();
+
+  // A click anywhere on a card opens it; links, and text that is being selected, keep working as usual.
+  document.querySelectorAll<HTMLElement>('.folds').forEach((card) => {
+    const button = card.querySelector<HTMLButtonElement>('.arrow')!;
+    card.addEventListener('click', (e) => {
+      const at = e.target as HTMLElement;
+      if (at.closest('a') || (!at.closest('.arrow') && getSelection()?.toString())) return;
+      const open = card.classList.toggle('open');
+      button.setAttribute('aria-expanded', String(open));
+    });
+  });
 </script>
 <style>
   .cv { padding-bottom: 5rem; }
@@ -97,16 +109,22 @@ const lists: { id: string; title: string; note?: string; groups: { title?: strin
   .org { margin-top: .3rem; font-weight: 500; overflow-wrap: anywhere; } .rows .org { font-weight: 400; color: var(--soft); max-width: 68ch; } .place { color: var(--soft); }
   .short { margin-top: .7rem; max-width: 66ch; }
   .links { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: .7rem; }
-  details { margin-top: .9rem; }
-  summary { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .3rem 1rem; border: 1.5px solid var(--main); border-radius: 6px; font-weight: 600; list-style: none; }
-  summary::-webkit-details-marker { display: none; } summary:hover { background: var(--panel); }
-  .opened, details[open] .closed { display: none; } details[open] .opened { display: inline; }
+  /* a card opens in 250 ms; without JavaScript, and in print, everything is open */
+  .folds { position: relative; } :global(.js) .folds { cursor: pointer; }
+  .folds .top, .rows .folds .row-title, .rows .folds .org { padding-right: 3.2rem; }
+  .arrow { position: absolute; top: .9rem; right: .9rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; border: 1.5px solid var(--field-line); color: var(--main); background: transparent; cursor: pointer; } .rows .arrow { top: .7rem; right: 0; }
+  .folds:hover .arrow { background: var(--panel); border-color: var(--main); }
+  .arrow svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease-in-out; } .open .arrow svg { transform: rotate(180deg); }
+  .fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .25s ease-in-out, visibility .25s; } .fold > * { min-height: 0; overflow: hidden; } .fold .more a:focus-visible { outline-offset: -2px; }
+  @media screen { :global(.js) .folds:not(.open) .fold { grid-template-rows: 0fr; visibility: hidden; } :global(.js) .folds:not(.open) .fold .more { padding-top: 0; } }
+  .fold .more { cursor: auto; transition: padding .25s ease-in-out; }
+  @media print { .arrow, .jump { display: none; } .fold, .fold .more { transition: none !important; } .card-box { break-inside: auto; } }
   .more { max-width: 70ch; padding-top: 1.2rem; } .more > * + * { margin-top: .9rem; }
   .more h4 { margin-top: 2.2rem; font-size: 1.125rem; font-weight: 700; }
   .more ul { list-style: disc; padding-left: 1.2rem; } .more li + li { margin-top: .5rem; } .more li::marker { color: var(--main); }
   .scroll { overflow-x: auto; margin-bottom: 1.5rem; padding: .4rem 1.15rem; } tbody tr:last-child > * { border-bottom: 0; } table { border-collapse: collapse; min-width: 44rem; width: 100%; text-align: left; }
   th, td { padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--line); } thead th { color: var(--soft); font-weight: 500; } tbody th { font-weight: 600; }
-  @media (min-width: 48rem) { .timeline .entry { padding: 1.7rem 1.8rem; } .rows, dl, .scroll { padding-inline: 1.8rem; } .entry { grid-template-columns: 10.5rem minmax(0, 1fr); gap: 2rem; } .when:empty { display: block; } }
+  @media (min-width: 48rem) { .timeline .entry { padding: 1.7rem 1.8rem; } .timeline .arrow { top: 1.4rem; right: 1.4rem; } .rows, dl, .scroll { padding-inline: 1.8rem; } .entry { grid-template-columns: 10.5rem minmax(0, 1fr); gap: 2rem; } .when:empty { display: block; } }
   @media (min-width: 72rem) {
     .cv { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4rem; }
     .jump { align-self: start; top: calc(var(--header, 4.2rem) + 2rem); margin: 3rem 0 0; padding: 0; border: 0; overflow: visible; background: none; backdrop-filter: none; } .jump ul { display: block; width: auto; }

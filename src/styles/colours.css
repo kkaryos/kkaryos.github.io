@@ -30,6 +30,10 @@
   --glass-shadow-up: 0 2px 4px rgb(11 37 69 / .05), 0 16px 38px rgb(11 37 69 / .14);
   --shape-sky: #7CC4F5; --shape-yellow: #FFD166; --shape-coral: #FFB4A2; --shape-turquoise: #8FE3E0;
 
+  /* soft panels behind the project figures, and the shallow sea */
+  --turquoise: #1FA6A6;
+  --tint-strength: 15%;
+
   /* contact form */
   --field-bg: var(--white);
   --field-line: #6B7F99;
@@ -128,6 +132,7 @@
   --glass-shadow: 0 10px 30px rgb(3 12 26 / .35);
   --glass-shadow-up: 0 16px 38px rgb(3 12 26 / .45);
   --shape-sky: #0E5AA8; --shape-yellow: #12477F; --shape-coral: #0E5AA8; --shape-turquoise: #1C8C93;
+  --tint-strength: 9%;
   --page: var(--navy);
   --ink: var(--white);
   --soft: #BCCBDD;

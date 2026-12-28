@@ -4,7 +4,7 @@
   <path d="M68 36a25 25 0 1 0 17 37a21 21 0 0 1-17-37z" fill="var(--white)" opacity=".92" />
 </svg>
 <style>
-  .moon { display: none; position: absolute; z-index: -1; right: 2.2rem; bottom: 6.5rem; width: 7rem; pointer-events: none; }
+  .moon { display: none; position: absolute; z-index: -1; right: 1.2rem; top: 2.6rem; width: 6.5rem; pointer-events: none; }
   :global([data-theme='dark']) .moon { display: block; }
-  @media (min-width: 64rem) { .moon { right: 15%; top: 9%; bottom: auto; width: 10rem; } }
+  @media (min-width: 64rem) { .moon { right: calc(var(--gutter) + 300px + 5vw); top: 7%; width: 9rem; } }
 </style>

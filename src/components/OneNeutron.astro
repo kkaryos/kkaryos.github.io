@@ -1,6 +1,6 @@
 ---
 // "Follow one neutron": put this first inside an element with [data-journey].
-// It reads [data-start] (the neutron waits beside it), [data-step="left|right"] (sections and the side
+// It reads [data-start] (the photo: the neutron flies once around its edge, then waits beside it), [data-step="left|right"] (sections and the side
 // where the neutron passes) and [data-tube] (the detector). Decorative; the page is complete without it.
 ---
 <svg class="journey-route" aria-hidden="true" focusable="false">
@@ -24,8 +24,13 @@
   let keys: [number, number][] = [];      // scroll position -> distance along the route
   let hits: { el: SVGElement; at: number }[] = [];
   let radius = [18, 12]; // beside the name, and on the way
-  let total = 0, now = -1, frame = 0, last = 0;
+  let total = 0, now = 0, frame = 0, last = 0, placed = false;
+  let loop: { x: number; y: number }[] = [], round = 0; // the way around the photo: distances from -round to 0
+  let rest = 0;                              // where the neutron waits, just after the photo
+  let orbit = -1;                            // seconds since the turn around the photo began, -1: no turn
+  const TURN = 2.5;
   let speed = 0, tail = 0, way = 1;          // speed along the route, end of the trail, direction of flight
+  let turning = false;
   let road: { x: number; y: number }[] = []; // the route, one point every STEP pixels
   const STEP = 4, PIECES = 12, DELAY = .22;  // DELAY: how far the neutron stays behind the scrolling, in seconds
   const pieces = Array.from({ length: PIECES }, (_, i) => {
@@ -60,15 +65,10 @@
     // wide: a lane on each side. Narrow: one lane at the left edge, with a small turn at every crystal.
     const x = (i: number) => big ? (steps[i].dataset.step === 'left' ? lane / 2 : W - lane / 2) : lane * (i % 2 ? .58 : .38);
     const size = big ? lane * .3 : W < 768 ? 8 : 13;
-    const y0 = n.top - o.top + n.height * .56, x0 = n.right - o.left + (big ? 58 : 30);
+    const y0 = n.top - o.top + n.height / 2, x0 = (big ? n.right : n.left) - o.left; // leaves the photo on the side of its lane
     const inner = steps.map((s) => { const r = s.getBoundingClientRect(), c = getComputedStyle(s); return { top: r.top - o.top + parseFloat(c.paddingTop), bottom: r.bottom - o.top - parseFloat(c.paddingBottom) }; });
 
-    const points: Point[] = [{ x: x0, y: y0 }];
-    if (big) points.push({ x: x(0), y: y0, r: 90 });
-    else { // under the name, back to the lane
-      const under = n.bottom - o.top + parseFloat(getComputedStyle(start.parentElement!).marginBottom) * .5;
-      points.push({ x: x0 + 26, y: y0, r: 22 }, { x: x0 + 26, y: under, r: 22 }, { x: x(0), y: under, r: 22 });
-    }
+    const points: Point[] = [{ x: x0, y: y0 }, { x: x(0), y: y0, r: big ? 34 : 22 }];
     for (let i = 1; i < steps.length; i++) {
       if (big && steps[i].dataset.step === steps[i - 1].dataset.step) continue; // same side: straight on
       const from = inner[i - 1].bottom, gap = inner[i].top - from;
@@ -76,6 +76,13 @@
     }
     const ty = t.top - o.top + t.height / 2, side = big && steps[steps.length - 1].dataset.step !== 'left', tx = (side ? t.right : t.left) - o.left; // side: the neutron comes from the right
     points.push({ x: x(steps.length - 1), y: ty, r: side ? 70 : big ? 34 : 16 }, { x: tx + (side ? -.35 : .35) * t.width, y: ty });
+
+    // once around the photo, on its edge, back to the point where the route begins
+    const side0 = big ? 1 : -1, w = n.width / 2, h = n.height / 2, c = 20, cx = x0 - side0 * w, X = (k: number) => cx + side0 * k, Y = (k: number) => y0 + k, sweep = big ? 1 : 0;
+    const edge = document.createElementNS(NS, 'path'), bend = (a: number, b: number) => `A${c} ${c} 0 0 ${sweep} ${X(a)} ${Y(b)}`;
+    edge.setAttribute('d', `M${X(w)} ${Y(0)}V${Y(h - c)}${bend(w - c, h)}H${X(c - w)}${bend(-w, h - c)}V${Y(c - h)}${bend(c - w, -h)}H${X(w - c)}${bend(w, c - h)}V${Y(0)}`);
+    round = edge.getTotalLength();
+    loop = Array.from({ length: Math.ceil(round / STEP) + 1 }, (_, i) => { const q = edge.getPointAtLength(Math.min(round, i * STEP)); return { x: q.x, y: q.y }; });
 
     const route = draw(points), before = total;
     total = route.total;
@@ -98,13 +105,16 @@
     // keep the neutron in view: each turn happens at a chosen height in the window
     const max = Math.max(1, document.documentElement.scrollHeight - vh);
     const end = Math.max(1, Math.min(max - 8, top + ty - vh * .62));
-    keys = [[0, 0]];
+    rest = big ? Math.abs(x(0) - x0) + 26 : 44;
+    keys = [[0, rest]];
     points.forEach((p, i) => { if (p.at) keys.push([Math.max(keys[keys.length - 1][0] + 30, top + p.y - vh * p.at), route.at[i]]); });
     keys.push([end, total]);
     for (let i = keys.length - 2; i > 0; i--) keys[i][0] = Math.min(keys[i][0], keys[i + 1][0] - 30);
     svg.classList.add('ready');
-    if (now < 0) { now = target(); tail = now; } // first time: already in place, afterwards it always glides
-    else { now *= total / before; tail *= total / before; }
+    if (!placed) { // first time: already in place, afterwards it always glides
+      placed = true; now = target(); tail = now;
+      if (scrollY < 40 && !reduce.matches) { orbit = document.documentElement.classList.contains('opening') ? -1.3 : -.3; now = tail = -round; turning = true; }
+    } else if (now > 0) { now *= total / before; tail *= total / before; }
     paint(); wake();
   }
 
@@ -112,17 +122,17 @@
     if (reduce.matches) return total;
     const s = scrollY, i = keys.findIndex((k) => k[0] > s);
     if (i < 0) return total;
-    if (i === 0) return 0;
+    if (i === 0) return rest;
     const [a, b] = [keys[i - 1], keys[i]];
     return a[1] + ((b[1] - a[1]) * (s - a[0])) / (b[0] - a[0]);
   };
   const place = (s: number) => {
-    const f = Math.min(total, Math.max(0, s)) / STEP, i = Math.min(road.length - 2, Math.floor(f)), a = road[i], b = road[i + 1], k = Math.min(1, f - i);
+    const on = s < 0 ? loop : road, f = (s < 0 ? Math.max(0, round + s) : Math.min(total, s)) / STEP, i = Math.min(on.length - 2, Math.floor(f)), a = on[i], b = on[i + 1], k = Math.min(1, f - i);
     return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
   };
   function paint() {
-    const flown = reduce.matches ? 0 : now, p = place(flown); // without motion it stays beside the name
-    const r = radius[1] + (radius[0] - radius[1]) * Math.max(0, 1 - flown / 120);
+    const flown = reduce.matches ? rest : now, p = place(flown); // without motion it stays beside the name
+    const r = radius[1] + (radius[0] - radius[1]) * Math.min(1, Math.max(0, 1 - flown / 160));
     core.setAttribute('r', r.toFixed(1)); halo.setAttribute('r', (r * (wide.matches ? 2.6 : 2.1)).toFixed(1));
     dot.setAttribute('transform', `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
     if (!reduce.matches) pieces.forEach((el, i) => {
@@ -137,16 +147,24 @@
   // Glide to the place that belongs to the scroll position, with a gentle start and stop (a damped spring
   // without overshoot). Scrolling itself is never touched.
   function glide(time: number) {
-    const goal = target(), dt = Math.min(.05, Math.max(.001, (time - last) / 1000)), w = 2 / DELAY; last = time;
+    const goal = target(), dt = Math.min(.05, Math.max(.001, (time - last) / 1000)), w = 2 / DELAY, passed = Math.min(.4, Math.max(0, (time - last) / 1000)); last = time;
+    if (turning) { // the turn around the photo: soft start, then even speed; quicker when the visitor scrolls on
+      orbit += passed * (scrollY > 40 ? 3 : 1);
+      const u = Math.max(0, orbit) / TURN, s = .15, v = 1 / (1 - s / 2), done = u < s ? (v * u * u) / (2 * s) : v * (u - s / 2);
+      now = -round + round * Math.min(1, done); speed = u > s ? (round * v) / TURN : 0; way = 1;
+      tail = Math.max(-round, now - Math.min(now + round, wide.matches ? 260 : 130));
+      if (done >= 1) turning = false;
+      paint(); frame = requestAnimationFrame(glide); return;
+    }
     const gap = now - goal, pull = (speed + w * gap) * dt, fade = Math.exp(-w * dt);
     now = goal + (gap + pull) * fade; speed = (speed - w * pull) * fade;
     if (Math.abs(speed) > 20) way = Math.sign(speed);
-    const long = wide.matches ? 420 : 150, rest = wide.matches ? 70 : 28; // longest trail, and the short one that stays
-    tail += (Math.min(total, Math.max(0, now - way * rest)) - tail) * (1 - Math.exp(-dt / .4));
+    const long = wide.matches ? 420 : 150, short = wide.matches ? 70 : 28; // longest trail, and the short one that stays
+    tail += (Math.min(total, Math.max(-round, now - way * short)) - tail) * (1 - Math.exp(-dt / .4));
     tail = Math.min(now + long, Math.max(now - long, tail));
     const still = Math.abs(goal - now) < .3 && Math.abs(speed) < 2;
     if (still) { now = goal; speed = 0; }
-    const settled = Math.abs(Math.min(total, Math.max(0, now - way * rest)) - tail) < .5;
+    const settled = Math.abs(Math.min(total, Math.max(-round, now - way * short)) - tail) < .5;
     paint();
     frame = still && settled ? 0 : requestAnimationFrame(glide);
     if (still) { // floats only while it waits on the screen
@@ -154,7 +172,7 @@
       dot.classList.toggle('waiting', y > -40 && y < innerHeight + 40);
     } else dot.classList.remove('waiting');
   }
-  function wake() { if (!frame && now >= 0 && !reduce.matches) { last = performance.now(); frame = requestAnimationFrame(glide); } }
+  function wake() { if (!frame && placed && !reduce.matches) { last = performance.now(); frame = requestAnimationFrame(glide); } }
   addEventListener('scroll', wake, { passive: true });
   addEventListener('resize', measure);
   reduce.addEventListener('change', measure);

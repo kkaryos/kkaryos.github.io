@@ -51,22 +51,22 @@ const schools = [
     <p class="mt-4 text-soft">Not peer-reviewed.</p>
     <div class="mt-8">
       <div class="spec"><h3>Master’s internship report</h3><div><p>K. Karyos. “Testing the computation of the Doppler Effect on Cross Sections using an Automatic Differentiation Method”. CEA Saclay, academic year 2023–2024. Published on Zenodo in December 2026. <a class="link" href="https://zenodo.org/records/25287971">Zenodo record 25287971</a></p>
-        <p class="mt-3"><a class="link" href={url('/projects/tripoli-5/')} aria-label="Read about this project: TRIPOLI-5">Read about this project</a> <a class="link ml-6" href={url('/pdfs/#masters-report')} aria-label="Read the PDF here: Master’s internship report">Read the PDF here</a></p></div></div>
+        <p class="mt-3 flex flex-wrap gap-x-6 gap-y-2"><a class="link" href={url('/projects/tripoli-5/')} aria-label="Read about this project: TRIPOLI-5">Read about this project</a><a class="link" href={url('/pdfs/#masters-report')} aria-label="Read the PDF here: Master’s internship report">Read the PDF here</a></p></div></div>
       <div class="spec"><h3>Bachelor’s thesis</h3><div><p>K. Karyos. “Spectroscopy and Detection of Atmospheric and Nuclear Reactor Neutrons Using a Spherical Proportional Counter”. Aristotle University of Thessaloniki, 2023. Supervisor: Prof. Ilias Savvidis. <a class="link" href="https://zenodo.org/records/25073197">Zenodo record 25073197</a>, with the Greek original and an English edition.</p>
         <p class="mt-3 text-soft">The English edition (December 2026) is an AI-assisted translation, not a new publication. The Greek original is the authoritative version.</p>
-        <p class="mt-3"><a class="link" href={url('/projects/neutron-detector/')} aria-label="Read about this project: neutron detector">Read about this project</a> <a class="link ml-6" href={url('/pdfs/#bachelor-thesis')} aria-label="Read the PDF here: bachelor’s thesis">Read the PDF here</a></p></div></div>
+        <p class="mt-3 flex flex-wrap gap-x-6 gap-y-2"><a class="link" href={url('/projects/neutron-detector/')} aria-label="Read about this project: neutron detector">Read about this project</a><a class="link" href={url('/pdfs/#bachelor-thesis')} aria-label="Read the PDF here: bachelor’s thesis">Read the PDF here</a></p></div></div>
     </div>
   </section>
 
   <section class="pad pt-14 md:pt-20" aria-labelledby="h-talks">
     <h2 id="h-talks" class="display text-5xl md:text-7xl">Talks and posters</h2>
     <p class="mt-4 text-soft">Talks and posters presented progress on FANTASTIC unless a title is given.</p>
-    <ul class="mt-8">{talks.map(([d, e, t]) => <li class="spec"><span class="when">{d}</span><span><strong class="font-semibold">{t}.</strong> {e}</span></li>)}</ul>
+    <ul class="dated mt-8">{talks.map(([d, e, t]) => <li class="spec"><span class="when">{d}</span><span><span class:list={['pill', t === 'Poster' && 'poster']}>{t}</span>{e}</span></li>)}</ul>
   </section>
 
   <section class="pad pt-14 md:pt-20" aria-labelledby="h-teach">
     <h2 id="h-teach" class="display text-5xl md:text-7xl">Teaching</h2>
-    <ul class="mt-8">{teaching.map(([d, role, place, text]) => <li class="spec"><span class="when">{d}</span><div><h3 class="font-semibold">{role}</h3><p>{place}</p>{text && <p class="mt-2 text-soft">{text}</p>}</div></li>)}</ul>
+    <ul class="dated mt-8">{teaching.map(([d, role, place, text]) => <li class="spec"><span class="when">{d}</span><div><h3 class="font-semibold">{role}</h3><p>{place}</p>{text && <p class="mt-2 text-soft">{text}</p>}</div></li>)}</ul>
     <h3 class="mt-12 text-2xl font-bold">Peer review</h3>
     <p class="mt-3 max-w-[60ch] text-lg">I reviewed one paper for the ICANS conference (European Spallation Source ERIC).</p>
   </section>
@@ -75,14 +75,14 @@ const schools = [
     <h2 id="h-awards" class="display text-5xl md:text-7xl">Awards</h2>
     <h3 class="mt-8 text-2xl font-bold">Scholarships</h3>
     <p class="mt-2 text-soft">All awarded on academic merit, each covering the full duration of the degree.</p>
-    <ul class="mt-5">{scholarships.map(([d, t]) => <li class="spec"><span class="when">{d}</span><span>{t}</span></li>)}</ul>
+    <ul class="dated mt-5">{scholarships.map(([d, t]) => <li class="spec"><span class="when">{d}</span><span>{t}</span></li>)}</ul>
     <h3 class="mt-12 text-2xl font-bold">Olympiads</h3>
     <p class="mt-2 text-soft">Represented Cyprus at:</p>
-    <ul class="mt-5">{olympiads.map(([d, t]) => <li class="spec"><span class="when">{d}</span><span>{t}</span></li>)}</ul>
+    <ul class="dated mt-5">{olympiads.map(([d, t]) => <li class="spec"><span class="when">{d}</span><span>{t}</span></li>)}</ul>
   </section>
 
   <section class="pad py-14 md:py-20" aria-labelledby="h-schools">
     <h2 id="h-schools" class="display text-5xl md:text-7xl">Schools and training</h2>
-    <ul class="mt-8">{schools.map(([d, t]) => <li class="spec"><span class="when">{d}</span><span>{t}</span></li>)}</ul>
+    <ul class="dated mt-8">{schools.map(([d, t]) => <li class="spec"><span class="when">{d}</span><span>{t}</span></li>)}</ul>
   </section>
 </Base>

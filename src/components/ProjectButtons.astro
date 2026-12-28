@@ -1,0 +1,16 @@
+---
+// The links of a project card. With a demo: one main button and two outlined ones, in one row on laptops.
+import type { Project } from '../data/home';
+import { url } from '../lib/url';
+interface Props { p: Project }
+const { p } = Astro.props;
+const read = { class: p.demo ? 'btn btn-line main' : 'link main', href: url(p.href), 'aria-label': `Read about this project: ${p.title}` };
+---
+{p.demo
+  ? <p class="trio"><a class="btn btn-solid" href={p.demo}>Open the 3D demo</a><a {...read}>Read about this project</a><a class="btn btn-line" href="https://arxiv.org/abs/2612.13302">Read the preprint</a></p>
+  : <p class="mt-5"><a {...read}>Read about this project</a></p>}
+<style>
+  .trio { display: flex; flex-wrap: wrap; gap: .7rem; grid-column: 1 / -1; margin: .2rem .5rem 0; } .trio .btn { justify-content: center; white-space: nowrap; }
+  @media (max-width: 47.99rem) { .trio { display: grid; } }
+  @media (min-width: 48rem) { .trio { margin: .3rem .8rem .2rem; } }
+</style>

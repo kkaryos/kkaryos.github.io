@@ -61,7 +61,7 @@ export const projectPages: ProjectPage[] = [
     description: 'A PyTorch neural network trained on simulated pairs of low- and high-resolution S(q,ħω) maps, to predict the sharper map from an instrument’s measurement.',
     meta: 'CEA, Laboratoire Léon Brillouin · machine learning', buttons: [],
     notice: 'The network has been trained and tested on simulated data only.',
-    caption: 'One simulated example: a low-resolution S(q,ħω) map (input) and the high-resolution map reconstructed by the network, here with the shape-recovery version, which does not preserve intensity.',
+    caption: '',
     problem: ['Every neutron instrument has a finite resolution function, which broadens the measured signal. In neutron data, this can hide the exact position of a feature. The resolution function can be computed point by point, but that requires many simulations.'],
     built: ['I generated a dataset of matched pairs of S(q,ħω) maps: a low-resolution McStas map that includes the instrument response, and the corresponding high-resolution analytical map. I used it to train and test a super-resolution U-Net in PyTorch that reconstructs the high-resolution map from the low-resolution input.',
       'I developed two versions with different training objectives. One recovers the shape and position of the dispersion. The other is designed to retain the intensity distribution of the low-resolution data.'],
