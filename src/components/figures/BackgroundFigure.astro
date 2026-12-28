@@ -1,0 +1,58 @@
+---
+// One analyser channel seen from the side. Positions and angles follow the OpenMC geometry (radial side cut), in cm at one scale.
+// The concrete wall is drawn closer than it is. The right panel shows an idea, not data.
+import { line, head, type P } from '../../lib/draw';
+interface Props { simple?: boolean; class?: string }
+const { simple = false, class: cls } = Astro.props;
+const S = 4.1, at = (x: number, z: number): P => [62 + x * S, 118 - z * S];
+const box = (x0: number, x1: number, z0: number, z1: number) => { const [x, y] = at(x0, z1); return { x, y, width: (x1 - x0) * S, height: (z1 - z0) * S }; };
+const beam = [-1.4, 0, 1.4].map((z) => { const turn = at(86.8 - z * 1.245, z), to = at(86.8 - z * 1.245 + (27 + z) / Math.tan((77.5 * Math.PI) / 180), -27); return [at(0, z * .35), turn, to] as P[]; });
+const wall = 578;
+const stray: P[][] = [
+  [at(0, 0), at(5.6, -2.2), at(66, -27)],              // scattered by the cryostat
+  [at(88, 1), at(103, 1.6), at(108, -27)],             // scattered by the air
+  [at(88, -.8), [wall + 12, 121], at(99, -27)],        // scattered by the concrete
+];
+const peak = (x: number) => Math.exp(-((x - 392) ** 2) / (2 * 13 ** 2));
+const bg = (x: number) => 240 - 14 * Math.exp(-((x - 350) ** 2) / (2 * 190 ** 2));
+const xs = Array.from({ length: 131 }, (_, i) => 60 + i * 4);
+const bgLine = line(...xs.map((x): P => [x, bg(x)])), top = [...Array(53)].map((_, i) => 340 + i * 2), sigLine = line(...top.map((x): P => [x, bg(x) - 178 * peak(x)]));
+const back = [...top].reverse().map((x) => `L${x} ${bg(x).toFixed(1)}`).join('');
+const label = 'Side view of one channel. Neutrons leave the sample inside the cryostat, pass a beryllium filter and a collimator, and reach a graphite analyser. The analyser reflects them down, close to a right angle, onto a helium-3 detector tube lying below.';
+---
+{(() => { const A = (
+  <svg class:list={['sci', simple && cls]} viewBox={simple ? '0 14 640 282' : '0 14 640 318'} role="img" aria-label={`${label} Stray neutrons, scattered by the cryostat, the air and the concrete wall, reach the same tube from other directions.`}>
+    <rect x={wall} y="62" width="62" height="222" class="concrete" />
+    <rect {...box(-6.1, 6.1, -5, 5)} class="shell" />{[2.7, 3.9, 5.2].map((r) => <path d={`${line(at(-r, 5), at(-r, -5))}${line(at(r, 5), at(r, -5))}`} class="shell" />)}
+    <rect {...box(40, 80, 3.6, 5.5)} class="coll" /><rect {...box(40, 80, -5.5, -3.6)} class="coll" />
+    <rect {...box(38.4, 48.4, -3.5, 3.5)} class="filter" />
+    <rect {...box(58.8, 114.8, -29, -27)} rx="4" class="he3" />
+    {stray.map((p) => <Fragment><path d={line(...p)} class="stray" /><path d={head(p[1], p[2], 13)} class="stray-fill" /><circle cx={p[1][0]} cy={p[1][1]} r="4" class="stray-fill" /></Fragment>)}
+    {beam.map((p) => <path d={line(...p)} class="useful thin" />)}
+    <path d={head(beam[1][0], beam[1][1], 15, .37)} class="useful-fill" /><path d={head(beam[1][1], beam[1][2], 17)} class="useful-fill" />
+    <path d={line(at(86.8 - 3.4, 2.73), at(86.8 + 3.4, -2.73))} class="crystal" />
+    <rect {...box(-.7, .7, -1.2, 1.2)} class="ink" />
+    {simple ? (
+      <g><text x="0" y="78">Sample</text><text x="418" y="78" text-anchor="middle">Analyser</text><text x="418" y="272" text-anchor="middle">Detector tube</text></g>
+    ) : (
+      <g><text x="0" y="56">Sample in</text><text x="0" y="82">cryostat</text>
+        <g text-anchor="middle"><text x="240" y="56">Beryllium</text><text x="240" y="82">filter</text><text x="326" y="169">Collimator</text>
+          <text x="420" y="56">Graphite</text><text x="420" y="82">analyser</text><text x="418" y="270">³He detector tube</text><text x="500" y="98">Air</text></g>
+        <text x="640" y="50" text-anchor="end">Concrete</text>
+        <path d="M0 312H34" class="useful" /><text x="44" y="319">Useful neutrons</text><path d="M300 312H334" class="stray" /><text x="344" y="319">Stray neutrons</text></g>
+    )}
+  </svg>);
+  return simple ? A : (
+  <div class="sci-two">
+    <div><p class="sci-title">Where the neutrons go</p>{A}</div>
+    <div><p class="sci-title">What the detector sees</p>
+      <svg class="sci" viewBox="0 14 640 318" role="img" aria-label="Schematic curve without values. Along the detector tube, a narrow peak of useful neutrons stands above a low, nearly flat background of stray neutrons.">
+        <path d={`${bgLine}L580 270L60 270Z`} class="bg-fill" /><path d={`${sigLine}${back}Z`} class="sig-fill" />
+        <path d={bgLine} class="stray" /><path d={sigLine} class="useful" />
+        <path d="M60 40V270H590" class="axis" /><path d={head([60, 100], [60, 30], 13)} class="ink" /><path d={head([500, 270], [600, 270], 13)} class="ink" />
+        <text x="330" y="304" text-anchor="middle">Position along the tube</text>
+        <text transform="translate(34 158) rotate(-90)" text-anchor="middle">Neutrons detected</text>
+        <text x="420" y="102">Useful signal</text><text x="92" y="212">Stray background</text>
+        <text x="640" y="36" text-anchor="end" class="strong">Schematic</text>
+      </svg></div>
+  </div>); })()}

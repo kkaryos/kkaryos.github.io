@@ -1,0 +1,267 @@
+---
+// Career path as a flight through one wide world: small on the page, full screen in a dialog after a tap.
+// The same drawing is moved between the two places, so it exists only once. Drawings are decorative; the text is real.
+// Without JavaScript, or with "reduce motion", only the still version (CareerStops) is shown.
+// World units: 1 unit = 1 px in a scene 810 high. `--u` holds the size of one unit on screen.
+import CareerStops from './CareerStops.astro';
+import Traveller from './Traveller.astro';
+import Standing from './parts/Standing.astro';
+import Extra from './Extra.astro';
+import CyprusCliffs from './parts/CyprusCliffs.astro';
+import Island from './parts/Island.astro';
+import ThessCity from './parts/ThessCity.astro';
+import WhiteTower from './parts/WhiteTower.astro';
+import Promenade from './parts/Promenade.astro';
+import PromenadeFront from './parts/PromenadeFront.astro';
+import ParisFar from './parts/ParisFar.astro';
+import EiffelTower from './parts/EiffelTower.astro';
+import Seine from './parts/Seine.astro';
+import RiverBoat from './parts/RiverBoat.astro';
+import ParisRoofs from './parts/ParisRoofs.astro';
+import { path } from '../../data/home';
+
+// place a drawing: x, y, width, height in world units
+const box = (x: number, y: number, w: number, h: number) => `--x:${x};--y:${y};--w:${w};--h:${h}`;
+const puff = 'M8 62a22 22 0 0 1 24-22 40 40 0 0 1 76-10 30 30 0 0 1 46 24 17 17 0 0 1 2 34H28A21 21 0 0 1 8 62z';
+// clouds: camera position where they are placed, x, y, width, opacity, drift seconds
+const clouds = [[0, 200, 190, 170, .85, 23], [0, 600, 60, 130, .75, 31], [0, 1090, 120, 210, .92, 27], [0, 1500, 200, 170, .8, 21], [0, 1930, 110, 200, .8, 34], [0, 2300, 240, 160, .7, 25]];
+const near = [[1500, 200, 610, 520, 27], [2300, 900, 660, 420, 34], [4500, 700, 590, 560, 31], [5000, 250, 640, 640, 38], [5500, 900, 610, 520, 29], [5900, 300, 670, 460, 36]];
+const low = [[1450, 300, 900, 760, 33], [1900, 1000, 960, 900, 41], [4350, 500, 930, 900, 36], [4900, 900, 860, 820, 29], [5400, 200, 960, 940, 44], [5850, 1100, 900, 800, 38]];
+const birds = [[150, 44, 34, -9, 1], [120, 30, 46, -31, .75], [250, 36, 39, -20, .85], [205, 26, 57, -44, .65]];
+const waves = [[486, 3, .55, 120, 9.700], [540, 3.500, .8, 160, 7.300], [606, 4, 1, 200, 8.900], [690, 5, 1.150, 260, 5.900], [800, 5, 1.300, 300, 6.700]];
+const sparks = [[1010, 150], [996, 260], [1024, 322], [988, 398], [1034, 436], [966, 512], [1062, 520], [930, 584], [1092, 590], [1006, 470], [1012, 220]];
+const peak = (x: number, y: number, w: number) => `M${x - w} 860L${x} ${y}L${x + w} 860Z`;
+const snow = (x: number, y: number, w: number) => { const k = (n: number) => (w * n) / (860 - y); return `M${x} ${y}L${x + k(90)} ${y + 90}L${x + k(34)} ${y + 72}L${x + k(6)} ${y + 104}L${x - k(30)} ${y + 74}L${x - k(90)} ${y + 90}Z`; };
+const farPeaks = [[260, 330, 420], [620, 230, 470], [1010, 290, 430], [1380, 200, 500], [1800, 300, 460], [2160, 350, 420]];
+const nearPeaks = [[640, 420, 520], [1130, 350, 560], [1560, 430, 480]];
+---
+<div class="path-still"><CareerStops /></div>
+
+<div class="compact">
+<div class="slot" data-slot><div class="flight" data-flight>
+  <div class="stage" data-stage>
+    <div class="scenery" aria-hidden="true">
+      <div class="sky day"></div><div class="sky late" data-late></div><div class="sky dusk" data-dusk></div>
+      <div class="stars" data-night>{[[90, 90], [250, 150], [420, 60], [560, 130], [700, 90], [860, 60], [1180, 80], [1330, 190], [330, 240], [1040, 40]].map(([x, y], i) => <i style={`--x:${x};--y:${y};--d:${3.1 + i * .7}s;--o:${-i * 1.3}s`} />)}
+        <svg class="moon" viewBox="0 0 60 70"><path d="M22 1a34 34 0 1 0 34 44a28 28 0 0 1-34-44z" fill="var(--white)" /></svg></div>
+      <div class="sun" data-sun><i class="halo a"></i><i class="halo b"></i><i class="disc"></i></div>
+      <div class="birds" data-birds>{birds.map(([y, w, s, o, a]) => <span class="cross" style={`--y:${y};--w:${w};--s:${s}s;--o:${o}s;opacity:${a}`}><svg viewBox="0 0 60 30"><g class="flap" style={`--s:${.55 + w / 90}s`}><path d="M2 8Q18 2 30 20Q42 2 58 8" fill="none" stroke="var(--navy)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></g></svg></span>)}</div>
+
+      <div class="cam" data-cam>
+        <div class="layer" data-f=".15" data-clouds style="z-index:1">
+          {clouds.map(([at, x, y, w, o, s], i) => <div class="chunk" data-at={at} style={box(x, y, w, w * .55)}><svg class="drift" style={`--s:${s}s;--o:${-i * 7}s;opacity:${o}`} viewBox="0 0 180 96"><path d={puff} fill="var(--white)" /></svg></div>)}
+        </div>
+
+        <div class="layer" data-f=".5" style="z-index:2">
+          <svg class="chunk" data-city="0" style={box(-400, 400, 920, 90)} viewBox="-400 400 920 90"><path d="M-400 466C-200 420 0 442 120 446S330 440 400 450S480 460 520 466V490H-400z" fill="var(--cliff-shade)" opacity=".65" /></svg>
+          <!-- islands on the way -->
+          <svg class="chunk" data-at="1200" style={box(560, 380, 520, 100)} viewBox="0 0 520 100"><path d="M0 90C60 60 110 66 150 40S230 8 270 30S350 40 390 62S480 80 520 90V100H0z" fill="color-mix(in oklab, var(--cliff-shade) 55%, var(--sea))" /><g fill="var(--white)"><path d="M250 48h16v14h-16zM270 42h14v20h-14zM288 50h18v12h-18z" /></g><path d="M270 42a7 7 0 0 1 14 0z" fill="var(--sea)" /></svg>
+          <svg class="chunk" data-at="2000" style={box(900, 400, 420, 80)} viewBox="0 0 420 80"><path d="M0 72C50 50 80 30 130 26S210 50 250 44S360 58 420 72V80H0z" fill="color-mix(in oklab, var(--cliff-shade) 40%, var(--sea))" /></svg>
+          <svg class="chunk" data-city="1" style={box(-100, 320, 1040, 160)} viewBox="-100 320 1040 160"><path d="M-100 480L0 468L120 436L230 398L300 352L352 372L402 334L452 366L520 392L640 430L760 452L940 480Z" fill="color-mix(in oklab, var(--late-low) 52%, var(--navy))" opacity=".6" /></svg>
+          <svg class="chunk" data-at="5000" data-rise style={box(-600, 180, 2600, 700)} viewBox="-150 180 2600 700"><g fill="color-mix(in oklab, var(--dusk-low) 48%, var(--navy))">{farPeaks.map(([x, y, w]) => <path d={peak(x, y, w)} />)}</g><g fill="var(--white)" opacity=".72">{farPeaks.map(([x, y, w]) => <path d={snow(x, y, w)} />)}</g></svg>
+          <svg class="chunk" data-city="2" style={box(0, 500, 1920, 160)} viewBox="0 500 1920 160"><ParisFar /></svg>
+        </div>
+
+        <div class="water" data-water style="z-index:3">
+          <div class="sea day"></div><div class="sea late" data-late></div><div class="sea dusk" data-dusk></div>
+          <div class="glitter" data-glitter>{[[0, 108, 5], [18, 76, 6.200], [38, 98, 4.300], [60, 52, 7.100], [84, 70, 5.600]].map(([y, w, s]) => <i style={`--y:${y};--w:${w};--s:${s}s`} />)}</div>
+          {waves.map(([y, h, f, tile, s], i) => <div class="waveline" data-wave={f} data-tile={tile} style={`--y:${y - 460};--tile:${tile}`}><svg class="roll" style={`--s:${s}s;--o:${-i * 2.300}s`} width={tile * Math.ceil(2700 / tile)} height="40"><path d={Array.from({ length: Math.ceil(2700 / tile) }, (_, n) => `M${tile * (n + .12)} 22q${tile * .1}-14 ${tile * .2} 0t${tile * .2} 0`).join('')} fill="none" stroke="var(--white)" stroke-width={h} stroke-linecap="round" /></svg></div>)}
+        </div>
+
+        <div class="layer" data-f="1" style="z-index:4">
+          <svg class="chunk" data-city="0" style={box(760, 230, 1100, 460)} viewBox="760 230 1100 460">
+            <path d="M1438 268L1500 262L1570 284L1640 300L1690 352L1720 430L1760 470L1790 560L1830 640L1842 678L1438 672Z" fill="var(--cliff)" /><g fill="var(--cliff-shade)" opacity=".8"><path d="M1438 300L1560 312L1650 328L1668 346L1560 330L1438 318ZM1438 384L1600 396L1708 410L1718 430L1600 414L1438 404ZM1438 488L1620 500L1766 516L1774 540L1620 524L1438 514Z" /></g><path d="M1438 268L1500 264L1570 286L1640 302L1690 354C1660 318 1650 296 1610 288C1580 268 1550 272 1520 254C1490 240 1460 252 1438 242Z" fill="var(--green)" />
+            <CyprusCliffs /></svg>
+          {[[1980, 560, 1], [2380, 520, .6], [2790, 540, .62], [3176, 512, .5], [3640, 552, 1]].map(([x, y, k], i) => <div class="chunk" style={box(x, y - 124 * k, 140 * k, 150 * k)}><svg class="bob" style={`--s:${3.700 + i * .9}s;--o:${-i * 1.700}s`} viewBox="-68 -124 140 150"><path d="M0-8V-112L58-20Z" fill="var(--white)" /><path d="M-6-20V-92L-44-20Z" fill="var(--sky)" /><path d="M-3-116V0" stroke="var(--navy)" stroke-width="5" /><path d="M-62-6H70L50 22H-44Z" fill="var(--navy)" /></svg></div>)}
+          <div class="chunk" style={box(3730, 572, 124, 60)}><svg class="bob" style="--s:5.300s;--o:-2s" viewBox="-58 -34 124 60"><path d="M-54 0H62L46 24H-40Z" fill="var(--white)" /><path d="M-54 0H62L58 8H-50Z" fill="var(--sea)" /><path d="M-16-26H24V0H-16Z" fill="var(--white)" /><path d="M-8-18H4V-6H-8ZM10-18H20V-6H10Z" fill="var(--navy)" /><path d="M-20-30H28V-24H-20Z" fill="var(--sunset)" /></svg></div>
+          <!-- mountains between Thessaloniki and Paris -->
+          <svg class="chunk" style={box(4500, 340, 2140, 1060)} viewBox="0 340 2140 1060">
+            <g fill="color-mix(in oklab, var(--dusk-low) 26%, var(--navy))">{nearPeaks.map(([x, y, w]) => <path d={peak(x, y, w)} />)}</g><g fill="var(--white)" opacity=".9">{nearPeaks.map(([x, y, w]) => <path d={snow(x, y, w)} />)}</g>
+            <path d="M0 1400V700C120 640 240 600 380 612S620 690 760 660S1020 560 1200 588S1500 690 1640 650S1900 640 2140 656V1400Z" fill="var(--green)" /><path d="M0 1400V770C200 700 360 700 560 744S960 760 1160 700S1560 760 1760 730S2020 720 2140 740V1400Z" fill="var(--navy)" opacity=".22" />
+            <g fill="color-mix(in oklab, var(--green) 62%, var(--navy))">{[[300, 640], [350, 652], [700, 690], [748, 684], [1120, 622], [1168, 616], [1215, 626], [1500, 690], [1548, 686], [1800, 676]].map(([x, y]) => <path d={`M${x} ${y - 62}l22 62h-44z`} />)}</g></svg>
+          <svg class="chunk" data-city="1" style={box(1250, 440, 640, 260)} viewBox="1250 440 640 260"><ThessCity /></svg>
+          <svg class="chunk" data-city="2" style={box(-1500, 610, 1502, 790)} viewBox="0 610 1502 790"><defs><clipPath id="fl-bank"><path d="M0 652L60 600H1502V1400H640C420 800 160 690 0 652Z" /></clipPath></defs><g clip-path="url(#fl-bank)"><Seine sea="fl-seine" /></g></svg>
+          <svg class="chunk" data-city="2" style={box(840, 90, 340, 580)} viewBox="840 90 340 580"><EiffelTower /></svg>
+          <svg class="chunk sparks" data-city="2" style={box(840, 90, 340, 580)} viewBox="840 90 340 580">{sparks.map(([x, y], i) => <path style={`--s:${5.300 + (i * 1.700) % 6}s;--o:${-i * 1.900}s;transform-origin:${x}px ${y}px`} d={`M${x} ${y - 15}L${x + 3.500} ${y - 3.500}L${x + 15} ${y}L${x + 3.500} ${y + 3.500}L${x} ${y + 15}L${x - 3.500} ${y + 3.500}L${x - 15} ${y}L${x - 3.500} ${y - 3.500}Z`} fill="var(--white)" />)}</svg>
+          <svg class="chunk" data-city="2" style={box(0, 610, 2400, 790)} viewBox="0 610 2400 790"><defs><linearGradient id="fl-seine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:color-mix(in oklab, var(--dusk-low) 60%, var(--sea))" /><stop offset=".2" style="stop-color:color-mix(in oklab, var(--sea) 45%, var(--navy))" /></linearGradient></defs><Seine sea="fl-seine" /></svg>
+          <div class="chunk" data-city="2" style={box(1100, 674, 170, 50)}><svg class="sail" viewBox="1100 674 170 50"><RiverBoat /></svg></div>
+        </div>
+
+        <div class="layer" data-f="1" data-trail-back style="z-index:5"></div>
+        <div class="layer" data-f="1" style="z-index:6"><svg class="chunk" data-city="1" style={box(1030, 40, 250, 660)} viewBox="1030 40 250 660"><WhiteTower uid="flight" /></svg></div>
+        <div class="layer" data-f="1" data-trail style="z-index:7"></div>
+
+        <div class="layer" data-f="1.3" style="z-index:8">
+          <!-- size and place are set in flight.ts, so that the whole island fits every screen -->
+          <div class="chunk" data-city="0" data-beach style={box(518, 612, 781, 156)}><Island><div class="prop stand" data-stand-a><Standing /></div></Island></div>
+          <svg class="chunk" data-city="1" style={box(390, 530, 1990, 870)} viewBox="390 530 1990 870"><Promenade /><PromenadeFront /></svg>
+          <svg class="chunk roofs" data-city="2" style={box(-20, 640, 1980, 760)} viewBox="-20 640 1980 760"><ParisRoofs />
+            <!-- roof terrace where he lands -->
+            <path d="M540 1400V750H950V1400Z" fill="color-mix(in oklab, var(--stone) 74%, var(--navy))" /><path d="M528 742H962V758H528Z" fill="color-mix(in oklab, var(--stone) 90%, var(--white))" /><path d="M540 758H950V768H540Z" fill="var(--navy)" opacity=".25" />
+            {[796, 930, 1064].flatMap((top, row) => [590, 670, 750, 830, 900].map((x, i) => <g><path d={`M${x - 13} ${top + 54}V${top}a13 13 0 0 1 26 0V${top + 54}Z`} fill="var(--navy)" />{(i + row * 2) % 5 !== 2 && <path class="lit" d={`M${x - 13} ${top + 54}V${top}a13 13 0 0 1 26 0V${top + 54}Z`} fill="var(--sun)" />}</g>))}
+            <path d="M936 742v-22h-26v22z" fill="var(--sunset)" /><path d="M923 722c-20-8-20-30-6-40 2 12 6 16 8 20 4-14 14-18 20-16 2 18-6 32-18 36z" fill="var(--green)" /></svg>
+          <div class="chunk" data-city="2" style={box(806, 556, 135, 188)}><div class="prop stand" data-stand-b><Standing cap /></div></div>
+        </div>
+
+        <div class="layer" data-f="1.7" data-near style="z-index:9">
+          {low.map(([at, x, y, w, s], i) => <div class="chunk tall" data-at={at} style={box(x, y, w, w * .55)}><svg class="drift" style={`--s:${s}s;--o:${-i * 7}s;opacity:.8`} viewBox="0 0 180 96"><path d={puff} fill="color-mix(in oklab, var(--white) 72%, var(--sky))" /></svg></div>)}
+          {near.map(([at, x, y, w, s], i) => <div class="chunk" data-at={at} style={box(x, y, w, w * .55)}><svg class="drift" style={`--s:${s}s;--o:${-i * 6}s;opacity:.88`} viewBox="0 0 180 96"><path d={puff} fill="color-mix(in oklab, var(--white) 82%, var(--sky))" /></svg></div>)}
+        </div>
+
+        <div class="layer" data-f="1" data-air style="z-index:10">
+          <div class="gift" data-cap><div class="hover"><Extra name="cap" /></div></div>
+          <div class="plane" data-plane><div class="face" data-face><div class="tilt" data-tilt><div class="lean" data-lean><div class="float"><Traveller cap neutron /></div></div></div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bar">
+      <p class="display title" aria-hidden="true">Career path</p>
+      <div class="controls">
+        {path.map((s, i) => <button type="button" class="dot" data-go={i} aria-label={`Fly to ${s.place}`}><i></i><span>{s.place}</span></button>)}
+        <button type="button" class="small" data-pause aria-pressed="false">Pause</button>
+        <button type="button" class="small big-only" data-close>Close</button>
+      </div>
+    </div>
+    {path.map((s, i) => <article class="card" data-card={i}><h3 class="display">{s.place}</h3>{s.when && <p class="when">{s.when}</p>}<p>{s.text}</p></article>)}
+    <button type="button" class="enlarge" data-open aria-label="Open the flight in a larger view"><span>View larger</span></button>
+  </div>
+</div></div>
+<ol class="texts">{path.map((s, i) => <li data-text={i}><h3 class="display">{s.place}</h3>{s.when && <p class="when">{s.when}</p>}<p>{s.text}</p></li>)}</ol>
+</div>
+<dialog class="full" data-full aria-label="Career path, larger view"><div class="scroller" data-scroller tabindex="0" aria-label="Scroll to fly"><div class="track" data-track><div class="screen-slot" data-big-slot></div></div></div></dialog>
+
+<script>
+  import { startFlight } from '../../lib/flight';
+  startFlight();
+</script>
+
+<style>
+  .compact { display: none; }
+  :global(html.flight-on) .compact { display: grid; gap: 1.5rem 2.2rem; }
+  .slot { aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+  .flight { height: 100%; }
+  .texts { display: grid; gap: 1.2rem; align-content: space-between; }
+  .texts li { border-left: 4px solid var(--line); padding-left: 1rem; }
+  .texts li.now { border-color: var(--main); }
+  .texts h3 { font-size: 2rem; } .texts p { margin-top: .35rem; line-height: 1.5; } .texts .when { font-weight: 600; }
+  @media (min-width: 40rem) and (max-width: 63.99rem) { .slot { aspect-ratio: 16 / 9; } .texts { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 64rem) { :global(html.flight-on) .compact { grid-template-columns: 3fr 2fr; } .slot { aspect-ratio: auto; min-height: 27rem; } }
+  .full { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--navy); }
+  .scroller { height: 100%; overflow-y: auto; overscroll-behavior: contain; outline: none; }
+  .track { height: 450%; } .screen-slot { position: sticky; top: 0; height: 100dvh; }
+  .enlarge { position: absolute; z-index: 18; inset: 0; display: flex; align-items: flex-start; justify-content: flex-end; padding: .7rem; cursor: zoom-in; background: none; border: 0; }
+  .enlarge span { background: var(--button); color: var(--on-button); border-radius: 6px; padding: .4rem .8rem; font-size: .9rem; font-weight: 600; }
+  .enlarge:focus-visible { outline-offset: -5px; }
+  .flight.big .enlarge, .flight:not(.big) .card, .flight:not(.big) .title, .flight:not(.big) .dot, .flight:not(.big) .big-only { display: none; }
+  .flight:not(.big) .bar { inset: .7rem auto auto .7rem; } .flight:not(.big) .controls { padding: 0; border-radius: 6px; } .flight:not(.big) .small { min-height: 2.1rem; padding-inline: .7rem; }
+  .flight:not(.big) .roll { scale: .6; transform-origin: 0 50%; } .flight:not(.big) .stars i { width: 3px; height: 3px; }
+  .flight:not(.big) .layer :global(.trail-dot) { width: 5px; height: 5px; left: -2.5px; top: -2.5px; }
+  :global(html.flight-on) .path-still { display: none; }
+  .stage { --u: 1px; position: relative; overflow: hidden; height: 100%; background: var(--sea); isolation: isolate; }
+  .scenery, .cam, .layer, .birds, .stars { position: absolute; inset: 0; }
+  .scenery { pointer-events: none; }
+  .cam { transform-origin: 68% 86%; }
+  /* tiny boxes: Firefox ignores will-change when the marked areas add up to more than three screens */
+  .layer { inset: 0 auto auto 0; width: 1px; height: 1px; }
+  .layer, .plane, .sun { will-change: transform; }
+  .chunk { position: absolute; left: calc(var(--x) * var(--u)); top: calc(var(--y) * var(--u)); width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); overflow: visible; }
+  svg.chunk { overflow: hidden; }
+  .chunk > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+  :global(.sky.hide), :global(.sea.hide) { visibility: hidden; }
+  .sky { position: absolute; inset: 0 0 auto; height: calc(810 * var(--u)); }
+  .sky.day { background: linear-gradient(var(--day-top), var(--day-low) 62%); }
+  .sky.late { background: linear-gradient(var(--late-top), var(--late-low) 60%); opacity: 0; }
+  .sky.dusk { background: linear-gradient(var(--dusk-top), color-mix(in oklab, var(--dusk-top) 45%, var(--dusk-low)) 42%, var(--dusk-low) 76%); opacity: 0; }
+  .water { position: absolute; left: -10%; right: -10%; top: calc(460 * var(--u)); height: calc(1100 * var(--u)); overflow: hidden; }
+  .sea { position: absolute; inset: 0; }
+  .sea.day { background: linear-gradient(var(--water-far), var(--water-near) calc(190 * var(--u))); }
+  .sea.late { background: linear-gradient(color-mix(in oklab, var(--late-low) 55%, var(--sea)), var(--sea) calc(170 * var(--u))); opacity: 0; }
+  .sea.dusk { background: linear-gradient(color-mix(in oklab, var(--dusk-low) 60%, var(--sea)), color-mix(in oklab, var(--sea) 45%, var(--navy)) calc(150 * var(--u))); opacity: 0; }
+  .waveline { position: absolute; left: 0; width: 1px; top: calc(var(--y) * var(--u)); height: 40px; opacity: .55; will-change: transform; }
+  .glitter { position: absolute; top: calc(22 * var(--u)); left: 0; opacity: 0; }
+  .glitter i { position: absolute; top: calc(var(--y) * var(--u)); left: calc(var(--w) * var(--u) / -2); width: calc(var(--w) * var(--u)); height: calc(7 * var(--u)); border-radius: 9px; background: var(--sun); animation: shimmer var(--s) ease-in-out infinite alternate; }
+
+  .stars { opacity: 0; }
+  .stars i { position: absolute; left: calc(var(--x) / 14.4 * 1%); top: calc(var(--y) * var(--u)); width: 5px; height: 5px; border-radius: 50%; background: var(--white); animation: twinkle var(--d) ease-in-out var(--o) infinite alternate; }
+  .moon { overflow: visible; position: absolute; right: 9%; top: calc(110 * var(--u)); width: calc(60 * var(--u)); }
+  .sun { position: absolute; left: 0; top: 0; }
+  .sun i { position: absolute; border-radius: 50%; background: var(--sun); }
+  .disc { width: calc(116 * var(--u)); height: calc(116 * var(--u)); margin: calc(-58 * var(--u)); }
+  .halo { width: calc(170 * var(--u)); height: calc(170 * var(--u)); margin: calc(-85 * var(--u)); opacity: .35; animation: glow 5.3s ease-in-out infinite alternate; }
+  .halo.b { opacity: .22; scale: 1.28; animation-duration: 7.7s; }
+  .cross { position: absolute; left: 0; top: calc(var(--y) * var(--u)); width: 100%; animation: cross var(--s) linear var(--o) infinite; }
+  .cross svg { display: block; width: calc(var(--w) * var(--u)); overflow: visible; }
+  .flap { transform-origin: 30px 14px; animation: flap var(--s) ease-in-out infinite alternate; }
+  .drift { animation: drift var(--s) ease-in-out var(--o) infinite alternate; }
+  .roll { overflow: visible; animation: roll var(--s) ease-in-out var(--o) infinite alternate; }
+  .bob { transform-origin: 50% 90%; animation: bob var(--s) ease-in-out var(--o) infinite alternate; }
+  .sail { animation: sail 23s ease-in-out infinite alternate; }
+  .sparks path { opacity: 0; animation: spark var(--s) ease-in-out var(--o) infinite; }
+  .hover { animation: float 3.1s ease-in-out infinite alternate; }
+
+  .prop { position: absolute; }
+  .prop :global(svg) { display: block; width: 100%; }
+  [data-stand-a] { left: calc(78% - 236 * var(--pu)); top: calc(62% - 188 * var(--pu)); width: calc(135 * var(--pu)); }
+  [data-stand-b] { inset: 0; opacity: 0; }
+  .gift { position: absolute; left: 0; top: 0; width: calc(88 * var(--u)); margin: calc(-34 * var(--u)) 0 0 calc(-44 * var(--u)); }
+  .plane { position: absolute; left: 0; top: 0; width: calc(240 * var(--u)); height: calc(180 * var(--u)); margin: calc(-90 * var(--u)) 0 0 calc(-120 * var(--u)); }
+  .plane :global(svg) { display: block; width: 100%; overflow: visible; }
+  .tilt { transform-origin: 50% 70%; }
+  .float { animation: float 3.7s ease-in-out infinite alternate; }
+  .layer :global(.trail-dot) { position: absolute; left: -4px; top: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--white); box-shadow: 0 0 0 1px color-mix(in srgb, var(--navy) 45%, transparent); opacity: 0; transition: opacity .3s; }
+  .layer :global(.trail-dot.on) { opacity: .95; }
+
+  /* the traveller himself */
+  .flight :global(.scarf) { transform-origin: 128px 104px; animation: flutter .83s ease-in-out infinite alternate; }
+  .stand :global(.scarf) { transform-origin: 68px 102px; animation-duration: 1.13s; }
+  .flight :global(.eyes) { transform-origin: 153px 68px; animation: blink 4.3s linear infinite; }
+  .flight :global(.look) { animation: look 9.1s ease-in-out infinite; }
+  .flight :global(.wave-arm) { transform-origin: 98px 118px; animation: wave .62s ease-in-out infinite alternate; }
+  .flight :global(.neutron) { transform-origin: 60px 90px; animation: orbit 5.9s ease-in-out infinite alternate; }
+  .roofs :global(.lit) { animation: lamp 19s step-end infinite; }
+  .roofs :global(g:nth-child(2n) .lit) { animation-duration: 23s; animation-delay: -6s; }
+  .roofs :global(g:nth-child(3n) .lit) { animation-duration: 29s; animation-delay: -13s; }
+  .roofs :global(g:nth-child(5n) .lit) { animation-duration: 17s; animation-delay: -3s; }
+
+  .flight:not(.live) :global(*), .flight.paused :global(*) { animation-play-state: paused !important; }
+
+  .bar { position: absolute; z-index: 20; inset: 1.1rem var(--gutter) auto; display: flex; align-items: center; gap: .6rem 1rem; pointer-events: none; }
+  .controls { pointer-events: auto; } .stage.portrait .bar { justify-content: space-between; }
+  .stage.portrait .cam { top: 3.4rem; } .stage.portrait .sky { height: calc(810 * var(--u) + 3.4rem); }
+  .stage:not(.portrait) .tall { display: none; }
+  .title { background: var(--page); color: var(--ink); border-radius: 8px; padding: .5rem .9rem .6rem; font-size: clamp(1.6rem, 3.4vw, 2.8rem); }
+  .controls { display: flex; align-items: center; gap: .2rem; background: var(--page); color: var(--ink); border-radius: 8px; padding: .3rem .5rem; font-size: .9rem; }
+  .dot, .small { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.2rem; min-width: 2rem; justify-content: center; padding: 0 .5rem; cursor: pointer; background: none; border: 0; color: inherit; }
+  .dot i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--main); transition: transform .3s; }
+  .dot[aria-current] i { background: var(--main); transform: scale(1.25); } .dot[aria-current] { font-weight: 600; }
+  .small { color: var(--main); text-decoration: underline; text-underline-offset: .2em; }
+  .card { position: absolute; z-index: 15; left: max(var(--gutter), 5vw); bottom: 12%; width: min(24rem, 34%); background: var(--page); color: var(--ink); border-radius: 10px; padding: 1.5rem 1.6rem 1.7rem; box-shadow: 0 10px 30px color-mix(in srgb, var(--navy) 24%, transparent); opacity: 0; }
+  .card h3 { font-size: 2.7rem; } .card p { margin-top: .6rem; } .card .when { font-weight: 600; }
+  .card[data-card='0'] { opacity: 1; } .stage:not(.portrait) .card[data-card='0'] { bottom: auto; top: 6.6rem; } /* above the island */
+  .stage.portrait .card { left: 1rem; right: 1rem; bottom: 1rem; width: auto; max-width: 34rem; margin-inline: auto; padding: 1rem 1.1rem 1.1rem; font-size: .95rem; line-height: 1.45; }
+  .stage.portrait .card h3 { font-size: 2rem; } .stage.portrait .card p { margin-top: .35rem; }
+  @media (max-width: 74.99rem) { .dot span { display: none; } }
+  @media (max-width: 47.99rem) { .bar { inset: .6rem .6rem auto; } .controls { font-size: .85rem; gap: 0; } }
+
+  @media (max-width: 23rem) { .title { font-size: 1.3rem; white-space: nowrap; padding-inline: .6rem; } .controls { padding-inline: .1rem; } .dot, .small { padding-inline: .3rem; min-width: 1.6rem; } .stage.portrait .card { left: .6rem; right: .6rem; bottom: .6rem; font-size: .875rem; line-height: 1.4; padding: .8rem .9rem; } .stage.portrait .card h3 { font-size: 1.6rem; } }
+
+  @keyframes glow { to { transform: scale(1.13); opacity: .16; } }
+  @keyframes twinkle { to { opacity: .25; transform: scale(.7); } }
+  @keyframes shimmer { from { transform: scaleX(.72); opacity: .5; } to { transform: scaleX(1.12); opacity: .85; } }
+  @keyframes cross { from { transform: translate(-8%, 0); } 50% { transform: translate(50%, -3svh); } to { transform: translate(106%, 1svh); } }
+  @keyframes flap { from { transform: scaleY(1.25); } to { transform: scaleY(.8); } }
+  @keyframes drift { from { transform: translateX(-46%); } to { transform: translateX(48%); } }
+  @keyframes roll { from { transform: translate(-58px, 7px); } to { transform: translate(58px, -8px); } }
+  @keyframes bob { from { transform: translateY(5%) rotate(-3.5deg); } to { transform: translateY(-4%) rotate(3.5deg); } }
+  @keyframes sail { from { transform: translateX(-28%); } to { transform: translateX(38%); } }
+  @keyframes spark { 0%, 86%, 100% { opacity: 0; transform: scale(.2); } 92% { opacity: 1; transform: scale(1.15); } }
+  @keyframes float { from { transform: translateY(5%); } to { transform: translateY(-5%); } }
+  @keyframes flutter { from { transform: skewY(-7deg) scaleX(1.03); } to { transform: skewY(9deg) scaleX(.93); } }
+  @keyframes blink { 0%, 93%, 97.5%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.08); } }
+  @keyframes look { 0%, 30%, 100% { transform: none; } 38%, 52% { transform: translate(-9px, 1px); } 62%, 78% { transform: translate(3px, -4px); } }
+  @keyframes wave { from { transform: rotate(6deg); } to { transform: rotate(44deg); } }
+  @keyframes orbit { from { transform: translate(-6px, 14px) scale(.92); } to { transform: translate(14px, -20px) scale(1.1); } }
+  @keyframes lamp { 0% { opacity: 0; } 10% { opacity: 1; } 89%, 100% { opacity: 0; } }
+</style>

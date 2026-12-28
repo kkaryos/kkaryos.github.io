@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { links } from '../data/home';
+import { url } from '../lib/url';
+---
+<Base title="Privacy: Kyriakos Karyos" social="contact" description="What happens to the details you send with the contact form.">
+  <PageHead title="Privacy" intro="This page explains what happens when you write to me with the contact form." />
+  <div class="pad pb-20"><div class="card-box roomy text">
+    <h2>What is collected</h2>
+    <p>Your name, your email address, the subject you choose and your message. Web3Forms may also store technical details: your IP address, your browser type, the time, and the page you wrote from.</p>
+    <h2>Why</h2>
+    <p>Only so that I, Kyriakos Karyos, can read your message and answer you. I do not use it for advertising and I do not pass it on to others.</p>
+    <h2>Who processes it</h2>
+    <p>Web3Forms receives the message and sends it to my email inbox. It processes your details outside the European Union: the company is based in India and uses servers in the United States. See the <a class="link" href="https://web3forms.com/privacy">Web3Forms privacy policy</a>.</p>
+    <p>The form is protected from spam by hCaptcha. It loads when you start to use the form, and it receives technical details such as your IP address. See the <a class="link" href="https://www.hcaptcha.com/privacy">hCaptcha privacy policy</a>.</p>
+    <h2>How long it is kept</h2>
+    <p>Web3Forms deletes your message after 7 days. The deletion itself can take a few more days. The copy in my inbox stays there until I delete it.</p>
+    <h2>Your choice</h2>
+    <p>You can ask me at any time to show, correct or delete your message. Use the <a class="link" href={url('/contact/')}>contact form</a> or write to me on <a class="link" href={links.linkedin}>LinkedIn</a>. You can also complain to your data protection authority, which in France is the CNIL.</p>
+    <h2>The rest of this website</h2>
+    <p>There are no statistics and no advertising. If you switch between light and dark mode, your choice is saved only in your own browser.</p>
+  </div></div>
+</Base>
+<style>
+  .text { max-width: 48rem; font-size: 1.0625rem; } h2 { font-size: 1.375rem; font-weight: 700; margin: 2rem 0 .5rem; } h2:first-child { margin-top: 0; } p + p { margin-top: .8rem; }
+</style>

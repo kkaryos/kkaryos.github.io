@@ -1,0 +1,26 @@
+---
+// Cavo Greco at midday. Decorative. Each data-layer group can move on its own later.
+import CyprusCliffs from './parts/CyprusCliffs.astro';
+interface Props { class?: string }
+---
+<svg class={Astro.props.class} viewBox="0 0 1440 810" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="cy-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--day-top)" /><stop offset=".62" style="stop-color:var(--day-low)" /></linearGradient>
+    <linearGradient id="cy-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--water-far)" /><stop offset=".55" style="stop-color:var(--water-near)" /></linearGradient>
+  </defs>
+  <rect data-layer="sky" width="1440" height="810" fill="url(#cy-sky)" />
+  <g data-layer="sun"><circle cx="905" cy="150" r="104" fill="var(--sun)" opacity=".22" /><circle cx="905" cy="150" r="80" fill="var(--sun)" opacity=".35" /><circle cx="905" cy="150" r="58" fill="var(--sun)" /></g>
+  <g data-layer="clouds" fill="var(--white)">
+    <path d="M1130 172a30 30 0 0 1 30-30 46 46 0 0 1 86-10 34 34 0 0 1 52 26 20 20 0 0 1 2 38H1152a24 24 0 0 1-22-24z" opacity=".92" />
+    <path d="M250 214a24 24 0 0 1 26-24 38 38 0 0 1 70-6 28 28 0 0 1 42 22 16 16 0 0 1 0 30H270a20 20 0 0 1-20-22z" opacity=".8" />
+    <path d="M610 96a16 16 0 0 1 18-16 26 26 0 0 1 48-4 18 18 0 0 1 28 14 11 11 0 0 1 0 21H624a14 14 0 0 1-14-15z" opacity=".7" />
+  </g>
+  <g data-layer="far"><rect y="452" width="1440" height="358" fill="url(#cy-sea)" /><path d="M0 452C120 430 230 428 330 440S470 450 520 452z" fill="var(--cliff-shade)" opacity=".65" /></g>
+  <g data-layer="waves-far" fill="none" stroke="var(--white)" stroke-width="3" stroke-linecap="round" opacity=".55">
+    <path d="M90 498q18-9 36 0t36 0M420 520q18-9 36 0t36 0M650 492q15-8 30 0t30 0M916 500q14-7 28 0t28 0M300 566q20-10 40 0t40 0" />
+  </g>
+  <CyprusCliffs />
+  <g data-layer="waves-near" fill="none" stroke="var(--white)" stroke-width="4" stroke-linecap="round" opacity=".7">
+    <path d="M60 640q24-12 48 0t48 0 48 0M360 690q24-12 48 0t48 0M560 610q20-10 40 0t40 0M900 664q20-10 40 0t40 0M130 750q28-14 56 0t56 0 56 0M600 742q24-12 48 0t48 0" />
+  </g>
+</svg>

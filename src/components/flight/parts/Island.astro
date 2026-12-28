@@ -1,0 +1,40 @@
+---
+// Cyprus lying flat on the water. The outline is read, unchanged, from src/assets/cyprus-outline.svg and only scaled.
+// --pu: size of one drawing unit of the objects. The box of this element is exactly the box of the outline.
+import raw from '../../../assets/cyprus-outline.svg?raw';
+import Extra from '../Extra.astro';
+const d = /id="cyprus" d="([^"]+)"/.exec(raw)![1];
+const id = `isle-${Math.random().toString(36).slice(2, 8)}`;
+---
+<div class="isle">
+  <svg class="land" viewBox="20 20 960 568.3" preserveAspectRatio="none">
+    <defs><path id={id} d={d} /></defs>
+    <g stroke-linejoin="round">
+      <use href={`#${id}`} class="shallow far" /><use href={`#${id}`} class="shallow" />
+      <use href={`#${id}`} class="foam-out" /><use href={`#${id}`} class="foam-in" />
+      <use href={`#${id}`} y="34" class="edge" /><use href={`#${id}`} y="17" class="edge" />
+      <use href={`#${id}`} class="top" />
+    </g>
+  </svg>
+  <svg class="thing towel" viewBox="1306 746 122 52"><path d="M1310 770L1404 750L1424 772L1328 794Z" fill="var(--sky)" /><path d="M1328 766L1346 790M1386 754L1406 776" stroke="var(--sea)" stroke-width="6" /></svg>
+  <svg class="thing parasol" viewBox="1168 584 188 198"><path d="M1296 778L1262 640" stroke="var(--navy)" stroke-width="6" stroke-linecap="round" />
+    <path d="M1172 672C1184 612 1236 590 1258 588C1290 584 1338 600 1352 634Z" fill="var(--white)" /><path d="M1172 672C1184 612 1236 590 1258 588C1236 610 1228 636 1230 660ZM1290 647C1290 620 1280 598 1258 588C1290 584 1338 600 1352 634Z" fill="var(--sea)" /></svg>
+  <div class="thing medal"><Extra name="medal" /></div>
+  <slot />
+</div>
+<style>
+  .isle { position: absolute; inset: 0; }
+  .land { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .shallow, .foam-in { fill: var(--shallow); stroke: var(--shallow); }
+  .shallow { stroke-width: 74; } .shallow.far { stroke-width: 112; opacity: .45; }
+  .foam-out { fill: var(--white); stroke: var(--white); stroke-width: 30; animation: foam-out 4.7s ease-in-out infinite alternate; }
+  .foam-in { stroke-width: 20; animation: foam-in 4.7s ease-in-out infinite alternate; }
+  .edge { fill: var(--sand-edge); } .top { fill: var(--sand); }
+  @keyframes foam-out { from { stroke-width: 24; } to { stroke-width: 48; } }
+  @keyframes foam-in { from { stroke-width: 13; } to { stroke-width: 38; } }
+  @media (prefers-reduced-motion: reduce) { .foam-out, .foam-in { animation: none; } }
+  /* objects stand on the ground: x from the south-east corner (78 % across), y at the foot */
+  .thing { position: absolute; left: calc(78% + var(--dx) * var(--pu)); top: var(--foot); width: calc(var(--w) * var(--pu)); transform: translateY(-100%); }
+  .thing :global(svg) { display: block; width: 100%; }
+  .parasol { --dx: -408; --w: 152; --foot: 77%; } .towel { --dx: -408; --w: 92; --foot: 80%; } .medal { --dx: -482; --w: 46; --foot: 78%; }
+</style>

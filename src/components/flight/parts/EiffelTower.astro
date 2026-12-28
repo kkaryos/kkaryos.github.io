@@ -1,0 +1,19 @@
+---
+const half = (k: number) => 8 + 142 * Math.pow(1 - k, 2.35);
+const X = 1010, G = 646, H = 500;
+const edge = (side: number, a: number, b: number) => Array.from({ length: 21 }, (_, i) => { const k = a + ((b - a) * i) / 20; return `${(X + side * half(k)).toFixed(1)} ${(G - k * H).toFixed(1)}`; }).join('L');
+const y = (k: number) => G - k * H;
+const cross = [0.42, 0.49, 0.56, 0.63, 0.7, 0.77, 0.84, 0.91];
+---
+  <g data-layer="landmark">
+    <!-- tower: outline, open arch and gaps between the legs -->
+    <path fill-rule="evenodd" fill="var(--navy)" d={`M${edge(-1, 0, 1)}L${edge(1, 1, 0)}L${X + 92} ${G}C${X + 86} ${G - 74} ${X + 46} ${G - 98} ${X} ${G - 98}C${X - 46} ${G - 98} ${X - 86} ${G - 74} ${X - 92} ${G}Z M${X - 48} ${y(0.255)}L${X - 25} ${y(0.375)}H${X + 25}L${X + 48} ${y(0.255)}Z M${X - 15} ${y(0.42)}L${X} ${y(0.62)}L${X + 15} ${y(0.42)}Z`} />
+    <!-- lattice, catching the evening lights -->
+    <g fill="none" stroke="var(--sun)" stroke-width="2" opacity=".8">
+      {[-1, 1].map((s) => <path d={`M${X + s * 142} ${G - 8}L${X + s * 90} ${G - 40}L${X + s * 112} ${G - 58}L${X + s * 72} ${G - 84}L${X + s * 90} ${G - 98}M${X + s * 100} ${G - 8}L${X + s * 124} ${G - 38}L${X + s * 82} ${G - 62}L${X + s * 102} ${G - 84}M${X + s * 78} ${y(0.255)}L${X + s * 42} ${y(0.3)}L${X + s * 58} ${y(0.34)}L${X + s * 32} ${y(0.375)}`} />)}
+      {cross.slice(0, -1).map((k, i) => { const a = half(k) - 3, b = half(cross[i + 1]) - 3; return <path d={`M${X - a} ${y(k)}L${X + b} ${y(cross[i + 1])}M${X + a} ${y(k)}L${X - b} ${y(cross[i + 1])}`} />; })}
+    </g>
+    <g fill="var(--navy)"><path d={`M${X - 98} ${y(0.255)}h196v-20h-196zM${X - 58} ${y(0.42)}h116v-15h-116zM${X - 15} ${y(0.955)}h30v-13h-30zM${X - 3} ${y(1)}h6v-44h-6z`} /><path d={`M${X - 9} ${y(0.98)}h18v-14a9 9 0 0 0-18 0z`} /><path d={`M${X - 160} ${G}h76v14h-76zM${X + 84} ${G}h76v14h-76z`} /></g>
+    <path d={`M${X - 94} ${y(0.255) - 10}H${X + 94}M${X - 54} ${y(0.42) - 7}H${X + 54}`} stroke="var(--sun)" stroke-width="5" stroke-dasharray="5 6" />
+    <circle cx={X} cy={y(1) - 46} r="6" fill="var(--sun)" />
+  </g>

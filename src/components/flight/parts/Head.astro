@@ -1,0 +1,13 @@
+---
+// Head, hair and face. `cap` adds the graduation cap, which can be hidden until it is picked up.
+interface Props { cap?: boolean }
+const { cap } = Astro.props;
+---
+<g class="head">
+  <circle cx="138" cy="66" r="35" fill="var(--skin)" stroke="var(--navy)" stroke-width="3" />
+  <path d="M104 74C94 40 112 22 138 24C164 20 180 38 172 58C164 48 150 50 140 46C132 56 122 54 118 62C118 70 112 78 104 74Z" fill="var(--navy)" /><path d="M128 27q8-14 22-10q-8 2-8 9z" fill="var(--navy)" />
+  <circle cx="114" cy="74" r="7" fill="var(--skin)" stroke="var(--navy)" stroke-width="3" />
+  <g class="look"><g class="eyes"><circle cx="144" cy="68" r="4" fill="var(--navy)" /><circle cx="163" cy="68" r="4" fill="var(--navy)" /></g><path d="M173 72q8 5 0 9" fill="var(--skin)" stroke="var(--navy)" stroke-width="3" />
+  <path d="M143 82q11 11 22 1" fill="none" stroke="var(--navy)" stroke-width="3.500" /><ellipse cx="136" cy="80" rx="6" ry="4" fill="var(--sunset)" opacity=".7" /></g>
+  {cap && <g class="cap"><path d="M112 34v14q26 14 52-2V32z" fill="var(--sea)" stroke="var(--navy)" stroke-width="3" /><path d="M136 6L190 26L140 46L86 28Z" fill="var(--navy)" stroke="var(--white)" stroke-width="2.500" /><path d="M138 26L102 34v24" fill="none" stroke="var(--sun)" stroke-width="4" /><circle cx="102" cy="61" r="5" fill="var(--sun)" /></g>}
+</g>

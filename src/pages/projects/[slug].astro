@@ -1,0 +1,92 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SpcFigure from '../../components/figures/SpcFigure.astro';
+import BackgroundFigure from '../../components/figures/BackgroundFigure.astro';
+import SpectrometerFigure from '../../components/figures/SpectrometerFigure.astro';
+import UnetFigure from '../../components/figures/UnetFigure.astro';
+import TripoliFigure from '../../components/figures/TripoliFigure.astro';
+import BeamPath from '../../components/BeamPath.astro';
+import Paper from '../../components/Paper.astro';
+import demo from '../../assets/demo.png';
+import { projects, links } from '../../data/home';
+import { projectPages } from '../../data/projectPages';
+import { url } from '../../lib/url';
+
+export function getStaticPaths() {
+  return projectPages.map((p, i) => ({ params: { slug: p.slug }, props: { p, i } }));
+}
+const { p, i } = Astro.props;
+const Full = { fantastic: SpectrometerFigure, 'background-model': BackgroundFigure, 'neural-network': UnetFigure, 'tripoli-5': TripoliFigure, 'neutron-detector': SpcFigure }[p.slug]!;
+const wide = ['background-model', 'neutron-detector', 'tripoli-5'].includes(p.slug);
+const next = projects[(i + 1) % projects.length];
+---
+<Base title={p.pageTitle} description={p.description} social={p.slug}>
+  <article>
+    <header class="page-head pad pt-9 pb-12 md:pt-11 md:pb-16">
+      {p.big
+        ? <h1><span class="display block text-[clamp(3rem,11vw,9.7rem)]">{p.big}<span class="sr-only">: </span></span><span class="mt-2 block text-xl font-semibold md:text-3xl">{p.title}</span></h1>
+        : <h1 class="display text-[clamp(2.35rem,5.5vw,5.2rem)]">{p.title}</h1>}
+      <div class:list={['mt-8 grid', wide ? 'gap-7 above' : 'gap-10 side']}>
+        <div class="head-text">
+          {p.meta && <p class="max-w-[44ch] text-lg text-soft">{p.meta}</p>}
+          {p.notice && <p class="mt-6 max-w-[44ch] text-lg"><span class="sim">Simulated</span>{p.notice}</p>}
+          {p.buttons.length > 0 && <div class="mt-8 flex flex-wrap gap-3">{p.buttons.map(([label, href], n) => <a class:list={['btn', n ? 'btn-line' : 'btn-solid']} href={href}>{label}</a>)}</div>}
+        </div>
+        <figure>
+          {p.slug === 'fantastic'
+            ? <><Image src={demo} alt="3D model of the instrument: a ring of crystals and detectors around the sample." widths={[480, 900, 1400, 2000, 2700]} quality={88} sizes="(min-width: 64rem) 55vw, 100vw" class="shot" loading="eager" /><figcaption>The instrument in the 3D demo. The neutron paths are illustrative and are not measurements.</figcaption></>
+            : <><div class="card-box fig-card"><Full /></div><figcaption>{p.caption}</figcaption></>}
+        </figure>
+      </div>
+    </header>
+
+    <section class="row pad"><h2 class="display">The problem</h2><div class="prose">{p.problem.map((t) => <p>{t}</p>)}</div></section>
+    {p.more?.map(([h, t]) => <section class="row pad"><h2 class="display" set:html={h.replace("On-the-fly", `<span style="white-space:nowrap">On-the-fly</span>`)} /><div class="prose"><p>{t}</p></div></section>)}
+    <section class="row pad"><h2 class="display">{p.builtTitle ?? 'What I built'}</h2><div class="prose">{p.built.map((t) => <p>{t}</p>)}</div></section>
+
+    {p.slug === 'fantastic' && (
+      <div class="pad border-t border-line py-12 md:py-16"><div class="grid gap-10 lg:grid-cols-2 lg:gap-12">
+        <figure class="drawing"><div class="card-box fig-card"><SpectrometerFigure /></div><figcaption>{p.caption}</figcaption></figure>
+        <BeamPath />
+      </div></div>
+    )}
+
+    {p.slug === 'fantastic' && (
+      <section class="row pad" id="demo"><h2 class="display">Explore it in 3D</h2>
+        <div><div class="prose"><p>The three-dimensional layout of an indirect-geometry spectrometer is difficult to convey with drawings and plots alone.</p>
+          <p>I developed a WebGL application that renders the FANTASTIC geometry as an interactive 3D model, in which individual components can be shown or hidden. It displays representative neutron trajectories from the guide to the sample, through Bragg reflection at the analysers and into the ³He tubes, with adjustable instrument parameters.</p></div>
+        <div class="mt-8 flex flex-wrap gap-3"><a class="btn btn-solid" href={links.demo}>Open the 3D demo</a><a class="btn btn-line" href="https://github.com/kkaryos/fantastic_app">See the demo code</a></div></div></section>
+    )}
+
+    {p.result.length > 0 && <section class="pad pb-4"><div class="card-box roomy"><h2 class="text-xl font-semibold">The result</h2>{p.result.map((t) => <p class="mt-5 max-w-[44ch] text-2xl leading-snug font-semibold md:text-3xl" set:html={t} />)}</div></section>}
+
+    <section class="pad pt-16 md:pt-24" aria-labelledby="h-spec">
+      <h2 id="h-spec" class="display text-5xl md:text-7xl">Technical details</h2>
+      {p.intro && <p class="mt-6 max-w-[62ch] text-lg" set:html={p.intro} />}
+      <dl class="mt-8">
+        {p.specialists.map(([k, v]) => <div class="spec"><dt>{k}</dt><dd>{v}</dd></div>)}
+        {p.tools && <div class="spec"><dt>Tools</dt><dd class="font-mono text-[.9375rem]">{p.tools}</dd></div>}
+        {p.people && <div class="spec"><dt>{p.people[0]}</dt><dd>{p.people[1]}</dd></div>}
+        {p.paper && <div class="spec"><dt>Paper</dt><dd><Paper /></dd></div>}
+      </dl>
+      {p.smallPrint && <p class="mt-6 max-w-[70ch] text-sm text-soft">{p.smallPrint}</p>}
+    </section>
+  </article>
+
+  <nav class="pad mt-16 border-t border-line py-12 md:mt-24 md:py-16" aria-label="More projects">
+    <p class="text-soft">Next project</p>
+    <a class="next display mt-3 block max-w-[24ch] text-4xl md:text-6xl" href={url(next.href)}>{next.title}</a>
+    <p class="mt-8"><a class="link" href={url('/projects/')}>See all projects</a></p>
+  </nav>
+</Base>
+<style>
+  @media (min-width: 64rem) { .side { grid-template-columns: 2fr 3fr; gap: 4rem; align-items: start; } }
+  @media (min-width: 64rem) { .above .head-text { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem 3rem; } .above .head-text > * { margin-top: 0; max-width: none; } }
+  .row { display: grid; gap: 1.2rem; padding-block: 3rem; border-top: 1px solid var(--line); }
+  .row h2 { font-size: clamp(2.6rem, 5vw, 4.5rem); }
+  .prose { font-size: 1.25rem; line-height: 1.65; max-width: 58ch; }
+  .prose p + p { margin-top: 1.2em; }
+  .next:hover { color: var(--main); }
+  @media (min-width: 64rem) { .row { grid-template-columns: 2fr 3fr; gap: 4rem; padding-block: 4rem; } }
+</style>

@@ -1,0 +1,6 @@
+---
+const city = [[1262, 520, 50], [1312, 486, 44], [1356, 510, 40], [1396, 470, 44], [1440, 500, 52], [1492, 478, 46], [1538, 524, 56], [1594, 496, 44], [1638, 530, 60], [1698, 512, 48], [1746, 548, 64], [1810, 566, 60]];
+---
+  <g data-layer="city">
+    {city.map(([x, y, w], i) => <g><rect x={x} y={y} width={w + 1} height={680 - y} fill={`color-mix(in oklab, var(--stone) ${i % 2 ? 78 : 66}%, var(--sunset))`} />{Array.from({ length: Math.floor((640 - y) / 26) }, (_, r) => <path d={`M${x + 6} ${y + 18 + r * 26}H${x + w - 6}`} stroke="var(--navy)" stroke-width="7" stroke-dasharray="7 6" opacity=".4" />)}</g>)}
+  </g>

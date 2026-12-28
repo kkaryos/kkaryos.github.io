@@ -1,0 +1,30 @@
+---
+// A cartoon traveller on a paper plane. Decorative. Faces right; the wrapper turns it along the route.
+import Head from './parts/Head.astro';
+interface Props { class?: string; cap?: boolean; neutron?: boolean }
+const { cap, neutron } = Astro.props;
+---
+<svg class={Astro.props.class} viewBox="0 0 320 240" aria-hidden="true" focusable="false" stroke-linejoin="round" stroke-linecap="round">
+  {neutron && <g class="neutron"><circle cx="36" cy="70" r="26" fill="var(--sun)" opacity=".22" /><circle cx="36" cy="70" r="17" fill="var(--sun)" opacity=".4" /><circle cx="36" cy="70" r="10" fill="var(--sun)" /><circle cx="32" cy="66" r="3" fill="var(--white)" /></g>}
+  <!-- far wing -->
+  <path d="M308 164L118 150L134 176Z" fill="var(--sky)" stroke="var(--navy)" stroke-width="3" />
+  <g class="rider">
+  <!-- backpack -->
+  <path d="M106 104q-22 2-24 26v24q0 12 14 12h26v-62z" fill="var(--sunset)" stroke="var(--navy)" stroke-width="3" /><path d="M84 138h22v20h-22z" fill="var(--sunset)" stroke="var(--navy)" stroke-width="3" /><path d="M92 106q8-10 18-4" fill="none" stroke="var(--navy)" stroke-width="4" />
+  <!-- scarf in the wind -->
+  <g class="scarf"><path d="M130 96C108 84 96 104 76 92C64 85 56 90 44 82L38 98C52 108 62 100 74 108C94 120 108 102 128 112Z" fill="var(--sun)" stroke="var(--navy)" stroke-width="3" /><path d="M44 82L32 80M41 90L28 91M38 98L27 102" stroke="var(--navy)" stroke-width="3" /></g>
+  <!-- pale edge so that dark hair stays visible against a dark sky -->
+  <path d="M104 74C94 40 112 22 138 24C164 20 180 38 172 58V84Q160 101 138 101Q110 100 104 74ZM128 27q8-14 22-10q-8 2-8 9z" fill="var(--white)" stroke="var(--white)" stroke-width="10" />
+  <!-- body, leg and shoe -->
+  <path d="M116 108q18-10 36 0q8 26 6 58h-44q-6-30 2-58z" fill="var(--sea)" stroke="var(--navy)" stroke-width="3" />
+  <g transform="translate(0 -9)"><path d="M116 156q0-12 14-12h50q14 0 17 12l5 18h-20l-6-10h-46q-14 0-14-8z" fill="var(--navy)" stroke="var(--navy)" stroke-width="3" /><path d="M180 172h22q14 0 16 13h-38z" fill="var(--white)" stroke="var(--navy)" stroke-width="3" /></g>
+  <path d="M121 108v44" stroke="var(--sunset)" stroke-width="8" />
+  <!-- arm holding the plane -->
+  <path d="M136 120q8 22 30 22l20 2" fill="none" stroke="var(--navy)" stroke-width="17" /><path d="M136 120q8 22 30 22l16 1.500" fill="none" stroke="var(--sea)" stroke-width="11" /><circle cx="190" cy="145" r="8.500" fill="var(--skin)" stroke="var(--navy)" stroke-width="3" />
+  <!-- scarf round the neck, then the head -->
+  <path d="M116 98q20 14 40 0v12q-20 12-40 0z" fill="var(--sun)" stroke="var(--navy)" stroke-width="3" />
+  <Head cap={cap} />
+  </g>
+  <!-- near wing and keel -->
+  <path d="M308 164L134 176L150 214Z" fill="var(--sky)" stroke="var(--navy)" stroke-width="3" /><path d="M308 164L22 170L134 190Z" fill="var(--white)" stroke="var(--navy)" stroke-width="3" />
+</svg>

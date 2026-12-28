@@ -1,0 +1,34 @@
+---
+// Official logos, unchanged. Sources and usage rules are kept with the logo files. Owners whose rules do not allow this use are shown as text.
+import { getImage } from 'astro:assets';
+import ipp from '../assets/logos/ip-paris.png';
+import ippWhite from '../assets/logos/ip-paris-white.png';
+import auth from '../assets/logos/auth.png';
+import authWhite from '../assets/logos/auth-white.png';
+import mcstas from '../assets/logos/mcstas.png';
+import openmc from '../assets/logos/openmc.svg';
+import pytorch from '../assets/logos/pytorch.svg';
+import pytorchWhite from '../assets/logos/pytorch-white.png';
+import tripoli from '../assets/logos/tripoli-5.png';
+export type Name = 'cea' | 'ups' | 'ipp' | 'auth' | 'mcstas' | 'openmc' | 'tripoli' | 'pytorch';
+interface Props { name: Name }
+const all = {
+  cea: { label: 'CEA', href: 'https://www.cea.fr/' },
+  ups: { label: 'Université Paris-Saclay', href: 'https://www.universite-paris-saclay.fr/en' },
+  ipp: { label: 'Institut Polytechnique de Paris', href: 'https://www.ip-paris.fr/en', h: 32, img: ipp, white: ippWhite },
+  auth: { label: 'Aristotle University of Thessaloniki', href: 'https://www.auth.gr/en/', h: 36, img: auth, white: authWhite },
+  mcstas: { label: 'McStas', href: 'https://mcstas.org/', h: 38, img: mcstas },
+  openmc: { label: 'OpenMC', href: 'https://openmc.org/', h: 24, img: openmc },
+  tripoli: { label: 'TRIPOLI-5', href: 'https://tripoli5.asnr.dev/documentation/latest-release/index.html', h: 38, img: tripoli, named: true },
+  pytorch: { label: 'PyTorch', href: 'https://pytorch.org/', h: 26, img: pytorch, white: pytorchWhite },
+} as Record<Name, { label: string; href: string; h?: number; img?: any; white?: any; named?: boolean }>;
+const l = all[Astro.props.name];
+const pic = async (img: any) => {
+  const w = Math.round((l.h! * img.width) / img.height);
+  return { w, src: img.format === 'svg' ? img.src : (await getImage({ src: img, width: Math.min(img.width, w * 3), format: 'png' })).src };
+};
+const main = l.img && await pic(l.img), white = l.white && await pic(l.white);
+---
+<a class:list={['logo', !l.img && 'logo-text', l.img && !l.white && 'logo-chip', l.named && 'logo-named']} href={l.href}>{l.img ? (
+  <Fragment>{l.named && <span>{l.label}</span>}<img class:list={[white && 'on-light']} src={main.src} width={main.w} height={l.h} alt={l.named ? '' : l.label} loading="lazy" />{white && <img class="on-dark" src={white.src} width={white.w} height={l.h} alt={l.label} loading="lazy" />}</Fragment>
+) : l.label}</a>

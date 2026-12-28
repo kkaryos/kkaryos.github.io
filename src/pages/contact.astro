@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ContactForm from '../components/ContactForm.astro';
+import { links } from '../data/home';
+---
+<Base title="Contact: Kyriakos Karyos" social="contact" description="Write to me, or find me on LinkedIn, GitHub and ORCID.">
+  <PageHead title="Contact" intro="Write to me here or on LinkedIn. My code is on GitHub and my research record is on ORCID. I speak Greek, English and French." />
+  <div class="pad pb-16 beside"><ContactForm />
+    <ul class="flex flex-wrap gap-3 lg:flex-col"><li><a class="btn btn-line" href={links.linkedin}>LinkedIn</a></li><li><a class="btn btn-line" href={links.github}>GitHub</a></li><li><a class="btn btn-line" href={links.orcid}>ORCID</a></li></ul>
+  </div>
+</Base>
+<style>
+  .beside { display: grid; gap: 2rem; } .beside :global(.btn) { min-width: 11rem; justify-content: center; }
+  @media (max-width: 63.99rem) { .beside :global(.btn) { min-width: 0; } }
+  @media (min-width: 64rem) { .beside { grid-template-columns: minmax(0, 52rem) auto; gap: 4rem; align-items: start; } }
+</style>

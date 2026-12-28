@@ -1,0 +1,29 @@
+---
+// One real simulated example: network input and output on the same axes and the same colour steps. See src/data/unetExample.ts.
+import { input, output } from '../../data/unetExample';
+import { line, head } from '../../lib/draw';
+interface Props { simple?: boolean; class?: string }
+const { simple = false, class: cls } = Astro.props;
+const W = 230, H = 236, T = 58, L = 38, R = 640 - W;
+const maps = [[L, 1, input, 'Low resolution'], [R, 4, output, 'Higher resolution']] as const;
+const mid = (L + W + R) / 2, y0 = T + H / 2;
+// U-Net symbol: resolution goes down, then up again; dashed lines are the skip connections
+const bars = [[-44, 62, 0], [-24, 40, 24], [0, 24, 48], [24, 40, 24], [44, 62, 0]];
+---
+<svg class:list={['sci', simple ? cls : 'one']} viewBox={simple ? '0 26 640 272' : '0 26 640 344'} role="img" aria-label="Two maps from one simulated example, with momentum across and energy up. On the left, the low-resolution input shows a wide, grainy curve. A small neural network symbol leads to the right, where the output shows the same curve as a thin, sharp line.">
+  {maps.map(([x, k, d, name]) => (
+    <g><rect x={x} y={T} width={W} height={H} class="map-bg" />
+      <g transform={`translate(${x} ${T}) scale(${W / 72 / k} ${H / 100 / k})`} shape-rendering="crispEdges">{d.map((p, i) => <path d={p} class={`m${i + 1}`} />)}</g>
+      <rect x={x} y={T} width={W} height={H} class="map-edge" />
+      <text x={x + W / 2} y={T - 14} text-anchor="middle">{name}</text></g>
+  ))}
+  <g>{bars.map(([x, h, dy]) => <rect x={mid + x - 5} y={y0 - 31 + dy} width="10" height={h} class="net" />)}
+    <path d={`M${mid - 37} ${y0 - 20}H${mid + 37}M${mid - 17} ${y0 + 8}H${mid + 17}`} class="skip" /></g>
+  <path d={line([mid - 40, y0 - 58], [mid + 32, y0 - 58])} class="wire" /><path d={head([mid - 40, y0 - 58], [mid + 42, y0 - 58], 13)} class="ink" />
+  <text x={mid} y={y0 + 92} text-anchor="middle">Network</text>
+  {!simple && (
+    <g>{maps.map(([x]) => <text x={x + W / 2} y={T + H + 28} text-anchor="middle">Momentum</text>)}
+      {maps.map(([x], i) => i === 0 && <text transform={`translate(${x - 14} ${y0}) rotate(-90)`} text-anchor="middle">Energy</text>)}
+      <text x={L} y="358">Weak</text>{[1, 2, 3, 4, 5].map((n) => <rect x={L + 62 + (n - 1) * 26} y="342" width="26" height="18" class={`m${n}`} />)}<text x={L + 202} y="358">Strong, same scale for both</text></g>
+  )}
+</svg>

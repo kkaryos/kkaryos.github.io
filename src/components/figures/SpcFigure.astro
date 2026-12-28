@@ -1,0 +1,84 @@
+---
+// Spherical proportional counter. Facts: bachelor's thesis, sections 4.1 to 4.3 (own drawing, not a copy of its cited figures).
+import { polar, line, head, type P } from '../../lib/draw';
+interface Props { simple?: boolean; class?: string }
+const { simple = false, class: cls } = Astro.props;
+const C: P = [300, 262], R = 212;
+const field = Array.from({ length: 36 }, (_, i) => i * 10).filter((d) => d !== 90);
+const hit = polar(C, 142, 157), from: P = [22, 104];
+const dir = 67, end = polar(hit, 78, dir);
+const electrons = [0.12, 0.34, 0.56, 0.78, 0.98].map((t): P => [hit[0] + (end[0] - hit[0]) * t, hit[1] + (end[1] - hit[1]) * t]);
+const stop = (p: P): P => { const L = Math.hypot(p[0] - C[0], p[1] - C[1]); return [C[0] + ((p[0] - C[0]) * 11) / L, C[1] + ((p[1] - C[1]) * 11) / L]; };
+// enlarged view of the ball
+const M: P = [508, 566], MR = 120, ball: P = [508, 580], BR = 21;
+const incoming = [168, 154, 140];
+const avalanche = [27, 34, 41, 48].flatMap((r, k) => Array.from({ length: [9, 5, 3, 1][k] }, (_, i) => polar(ball, r, 154 + (i - ([9, 5, 3, 1][k] - 1) / 2) * 13)));
+const achinos: P = [470, 128];
+---
+{simple ? (
+  <svg class:list={['sci', cls]} viewBox="0 0 640 490" role="img" aria-label="Cross-section of a hollow copper sphere filled with nitrogen gas. A neutron enters, hits a nitrogen nucleus and releases a proton. Electrons freed along the proton's short track drift to a tiny ball at the centre.">
+    <circle cx={C[0]} cy={C[1]} r={R} class="gas" />
+    {field.map((d) => <path d={line(polar(C, 16, d), polar(C, R - 6, d))} class="faint" />)}
+    <circle cx={C[0]} cy={C[1]} r={R} class="copper" />
+    <path d={line([300, 50], [300, 252])} class="rod" />
+    {electrons.map((e) => <path d={line(e, stop(e))} class="drift" />)}
+    <path d={line(from, hit)} class="useful" /><path d={head(from, hit, 17, .5)} class="useful-fill" />
+    <path d={line(hit, end)} class="proton" />
+    {electrons.map(([x, y]) => <circle cx={x} cy={y} r="4.5" class="ink" />)}
+    <circle cx={hit[0]} cy={hit[1]} r="9" class="nucleus" /><circle cx={C[0]} cy={C[1]} r="6" class="ink" />
+    <text x="0" y="88">Neutron</text><text x="640" y="92" text-anchor="end">Copper sphere</text>
+    <text x="322" y="270">Anode</text>
+  </svg>
+) : (
+  <div class="sci-spc">
+    <svg class="sci" viewBox="0 0 640 716" role="img" aria-label="Cross-section of the detector, not to scale. A grounded copper sphere is filled with nitrogen gas. A thin grounded rod runs from the top wall to the centre and holds a tiny anode ball at high voltage. A neutron enters from the left and hits a nitrogen nucleus, which becomes carbon-14 and releases a proton. The proton leaves a short track of electrons. The electrons drift inwards along the radial field lines to the anode. An enlarged view shows the electrons multiplying only right next to the ball. The signal leaves through the rod.">
+      <circle cx={C[0]} cy={C[1]} r={R} class="gas" />
+      {field.map((d) => <path d={line(polar(C, 16, d), polar(C, R - 4, d))} class="faint" />)}
+      <path d={line([287.6, 265.9], [393.5, 602.1])} class="guide" /><path d={line([308.1, 251.9], [583.1, 472.4])} class="guide" />
+      <circle cx={C[0]} cy={C[1]} r={R} class="copper" />
+      <path d={line([300, 50], [300, 252])} class="rod" /><path d="M300 50V22H372" class="wire" /><path d={head([300, 22], [384, 22], 14)} class="ink" />
+      <path d={`${line(polar(C, 215, 215), [98, 385])}V400M84 400H112M89 407H107M94 414H102`} class="wire" />
+
+      {electrons.map((e) => <Fragment><path d={line(e, stop(e))} class="drift" /><path d={head(e, stop(e), 10, .55)} class="useful-fill" /></Fragment>)}
+      <path d={line(from, hit)} class="useful" /><path d={head(from, hit, 15, .42)} class="useful-fill" />
+      <path d={line(hit, end)} class="proton" /><path d={head(hit, polar(hit, 92, dir), 17)} class="proton-fill" />
+      {electrons.map(([x, y]) => <circle cx={x} cy={y} r="3.8" class="ink" />)}
+      <circle cx={hit[0]} cy={hit[1]} r="8" class="nucleus" />
+      <circle cx={C[0]} cy={C[1]} r="3" class="ink" /><circle cx={C[0]} cy={C[1]} r="13" class="lens" />
+
+      <circle cx={M[0]} cy={M[1]} r={MR} class="gas lens" />
+      {Array.from({ length: 24 }, (_, i) => i * 15).filter((d) => d < 60 || d > 120).map((d) => <path d={line(polar(ball, BR + 3, d), polar(ball, d > 180 ? 96 : 88, d))} class="faint" />)}
+      <path d={`M499 ${M[1] - MR + 1}V540H517V${M[1] - MR + 1}Z`} class="tube-rod" /><path d={line([508, M[1] - MR], [508, 562])} class="wire" />
+      {incoming.map((d) => { const a = polar(ball, 98, d), b = polar(ball, 58, d); return <Fragment><path d={line(a, b)} class="drift" /><path d={head(a, b, 11)} class="useful-fill" /></Fragment>; })}
+      {avalanche.map(([x, y]) => <circle cx={x} cy={y} r="2.4" class="ink" />)}
+      <circle cx={ball[0]} cy={ball[1]} r={BR} class="ball" />
+
+      <g class="leaders">
+        <path d={line([500, 92], [441, 114])} />
+        <path d={line([196, 318], [214, 246])} />
+        <path d={line([148, 543], [498, 505])} /><path d={line([112, 594], [462, 566])} /><path d={line([188, 644], [492, 592])} />
+      </g>
+      <text x="394" y="29">Signal out</text>
+      <text x="0" y="88">Neutron</text>
+      <text x="640" y="88" text-anchor="end">Copper sphere</text>
+      <text x="215" y="124" class="halo">Proton</text>
+      <text x="352" y="180" class="halo">Nitrogen gas</text>
+      <text x="112" y="338" class="halo">Drifting electrons</text>
+      <text x="0" y="490"><tspan class="sup" dy="-7">14</tspan><tspan dy="7">N + n → </tspan><tspan class="sup" dy="-7">14</tspan><tspan dy="7">C + p</tspan></text>
+      <text x="0" y="550">Grounded rod</text><text x="0" y="602">Avalanche</text>
+      <text x="0" y="652">Anode ball, 1 mm,</text><text x="0" y="679">at high voltage</text>
+      <text x="508" y="712" text-anchor="middle" class="strong">Enlarged</text>
+    </svg>
+    <div>
+      <p class="sci-title">Two sensor designs</p>
+      <svg class="sci big" viewBox="0 0 640 302" role="img" aria-label="Two sensors, enlarged. Left: a single anode ball at the end of a rod. Right: the ACHINOS sensor, six small anode balls around a central electrode.">
+        <path d="M161 0V98H179V0" class="tube-rod" /><path d="M170 0V120" class="wire" /><circle cx="170" cy="132" r="17" class="ball" />
+        <path d="M461 0V96H479V0" class="tube-rod" />
+        {[1, 2, 3, 4, 5, 6].map((k) => { const d = 90 + (k * 360) / 7; const [x, y] = polar(achinos, 78, d); return <Fragment><path d={line(polar(achinos, 38, d), [x, y])} class="wire" /><circle cx={x} cy={y} r="10" class="ball" /></Fragment>; })}
+        <circle cx={achinos[0]} cy={achinos[1]} r="38" class="core" />
+        <g text-anchor="middle"><text x="170" y="246" class="strong">Single ball</text><text x="470" y="246" class="strong">ACHINOS</text><text x="470" y="274">six balls around a</text><text x="470" y="300">central electrode</text></g>
+      </svg>
+      <p class="sci-note">Schematic, not to scale. The sphere is 1.3&nbsp;m wide.</p>
+    </div>
+  </div>
+)}

@@ -1,0 +1,112 @@
+---
+// Contact form, sent through Web3Forms (https://docs.web3forms.com). The access key is public by design: it only says which inbox to use.
+// hCaptcha is loaded from its own server only when a visitor starts to use the form.
+import { links } from '../data/home';
+import { url } from '../lib/url';
+const key = '506f439f-20dd-4193-8f9b-c6bb9d42a961';
+const subjects = ['Job opportunity', 'Research collaboration', 'Other'];
+---
+<div class="contact-card card-box roomy">
+  <p class="lead">Have a role, a project or a question? Write to me.</p>
+  <p class="no-js mt-4">The form needs JavaScript. You can write to me on <a class="link" href={links.linkedin}>LinkedIn</a> instead.</p>
+  <form class="contact-form js-only" novalidate data-key={key} aria-label="Contact me">
+    <p class="hint">All fields are required.</p>
+    <div class="field"><label for="cf-name">Name</label><input id="cf-name" name="name" type="text" autocomplete="name" required maxlength="120" aria-describedby="cf-name-e" /><p class="error" id="cf-name-e" data-empty="Please write your name."></p></div>
+    <div class="field"><label for="cf-email">Email</label><input id="cf-email" name="email" type="email" autocomplete="email" required maxlength="200" aria-describedby="cf-email-e" /><p class="error" id="cf-email-e" data-empty="Please write your email address." data-wrong="This email address does not look right. Example: name@example.com"></p></div>
+    <div class="field full"><label for="cf-subject">Subject</label><select id="cf-subject" name="subject" required aria-describedby="cf-subject-e"><option value="">Choose a subject</option>{subjects.map((s) => <option>{s}</option>)}</select><p class="error" id="cf-subject-e" data-empty="Please choose a subject."></p></div>
+    <div class="field full"><label for="cf-message">Message</label><textarea id="cf-message" name="message" rows="6" required maxlength="5000" aria-describedby="cf-message-e"></textarea><p class="error" id="cf-message-e" data-empty="Please write a message."></p></div>
+    <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" style="display:none" />
+    <div class="full"><div data-captcha-box></div><p class="error" id="cf-captcha-e" data-captcha-error tabindex="-1"></p></div>
+    <div class="full"><button type="submit" class="btn btn-solid">Send message</button>
+      <p class="status" role="status" aria-live="polite"></p>
+      <p class="hint">Your details are used only to answer you. Messages are sent through Web3Forms. <a class="link" href={url('/privacy/')}>Privacy</a></p></div>
+  </form>
+</div>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('.contact-form')!;
+  const button = form.querySelector('button')!, status = form.querySelector<HTMLElement>('.status')!;
+  const box = form.querySelector<HTMLElement>('[data-captcha-box]')!, captchaError = form.querySelector<HTMLElement>('[data-captcha-error]')!;
+  const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('.field :is(input, select, textarea)')];
+  const SITE_KEY = '50b2fe65-b00b-4b9e-ad62-3ba471098be2'; // Web3Forms' own hCaptcha key for free plans
+  const w = window as any;
+  let widget: string | undefined, loading = false;
+
+  function loadCaptcha() {
+    if (loading) return;
+    loading = true;
+    w.captchaReady = () => {
+      widget = w.hcaptcha.render(box, {
+        sitekey: SITE_KEY, theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light', size: box.clientWidth < 303 ? 'compact' : 'normal',
+        callback: () => { captchaError.textContent = ''; },
+      });
+    };
+    const s = document.createElement('script');
+    s.src = 'https://js.hcaptcha.com/1/api.js?recaptchacompat=off&render=explicit&hl=en&onload=captchaReady'; s.async = true;
+    s.onerror = () => { loading = false; s.remove(); }; // tried again at the next focus or click
+    document.head.append(s);
+  }
+  form.addEventListener('focusin', loadCaptcha);
+
+  function check(el: (typeof fields)[number]) {
+    const p = document.getElementById(`${el.id}-e`)!, value = el.value.trim();
+    const wrong = el.type === 'email' && (!(el as HTMLInputElement).validity.valid || !/^\S+@\S+\.\S{2,}$/.test(value));
+    p.textContent = !value ? p.dataset.empty! : wrong ? p.dataset.wrong! : '';
+    if (p.textContent) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid');
+    return !p.textContent;
+  }
+  fields.forEach((el) => el.addEventListener('input', () => { if (el.hasAttribute('aria-invalid')) check(el); }));
+
+  const say = (text: string, kind = '') => { status.textContent = text; status.dataset.kind = kind; };
+  const fail = () => say('Something went wrong, please try again.', 'bad');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (button.disabled) return;
+    say('');
+    const wrong = fields.filter((el) => !check(el));
+    if (wrong.length) return wrong[0].focus();
+    if (widget === undefined) { loadCaptcha(); return fail(); } // the captcha could not be reached
+    const token = w.hcaptcha.getResponse(widget);
+    if (!token) { captchaError.textContent = 'Please confirm that you are human.'; return captchaError.focus(); }
+    const data = new FormData(form), email = String(data.get('email')).trim();
+    const body: Record<string, unknown> = {
+      access_key: form.dataset.key, subject: `Website message: ${data.get('subject')}`, from_name: 'Website contact form',
+      name: String(data.get('name')).trim(), email, replyto: email, message: data.get('message'), 'h-captcha-response': token,
+    };
+    if (data.get('botcheck')) body.botcheck = true;
+    button.disabled = true; button.textContent = 'Sending…';
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 30000);
+    try {
+      const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body), signal: stop.signal });
+      const answer = await r.json();
+      if (!r.ok || answer.success !== true) throw new Error('not confirmed');
+      form.reset();
+      say('Thank you, your message was sent.', 'good');
+      const tube = document.querySelector('[data-tube]');
+      if (tube) { tube.classList.remove('flash'); tube.getBoundingClientRect(); tube.classList.add('flash'); }
+    } catch { fail(); } finally {
+      clearTimeout(timer);
+      button.disabled = false; button.textContent = 'Send message';
+      w.hcaptcha.reset(widget); // a captcha answer can be used only once
+    }
+  });
+</script>
+
+<style>
+  .contact-card { max-width: 52rem; }
+  .lead { font-size: 1.375rem; font-weight: 600; line-height: 1.35; }
+
+  :global(.js) .no-js { display: none; }
+  .contact-form { display: none; } :global(.js) .contact-form { display: grid; gap: 1.1rem 1.4rem; margin-top: 1rem; }
+  .field { display: grid; align-content: start; gap: .35rem; } label { font-weight: 600; }
+  input:not([type='checkbox']), select, textarea { width: 100%; min-height: 3rem; padding: .65rem .8rem; font: inherit; font-size: 1rem; color: var(--ink); background: var(--field-bg); border: 1.5px solid var(--field-line); border-radius: 8px; }
+  textarea { resize: vertical; line-height: 1.5; }
+  [aria-invalid] { border-color: var(--bad) !important; }
+  .error { color: var(--bad); font-weight: 550; font-size: .9375rem; } .error:empty { display: none; } .error::before { content: '! '; font-weight: 700; }
+  .hint { color: var(--soft); font-size: .9375rem; }
+  .status { margin-block: .8rem; min-height: 1.6em; font-weight: 600; } .status[data-kind='bad'] { color: var(--bad); } .status[data-kind='good'] { color: var(--good); }
+  button:disabled { opacity: .65; cursor: wait; }
+  @media (min-width: 48rem) { .contact-form { grid-template-columns: 1fr 1fr; } .full, .contact-form > .hint { grid-column: 1 / -1; } }
+  @media (max-width: 47.99rem) { button { width: 100%; justify-content: center; } }
+</style>

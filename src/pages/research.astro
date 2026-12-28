@@ -1,0 +1,87 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Paper from '../components/Paper.astro';
+import { links } from '../data/home';
+import { url } from '../lib/url';
+const talks = [
+  ['October 2026', 'Journées de la Neutronique (JDN 2026)', 'Talk'],
+  ['April 2026', 'ICANS XXV, International Collaboration on Advanced Neutron Sources', 'Talk'],
+  ['March 2026', 'HIRES 2026, Synergies in High Resolution Spectroscopy', 'Poster'],
+  ['November 2025', 'Neutron Sources and Neutron Instrumentation: A Complex Ecosystem (MLZ / LLB 2025), Garching, Germany', 'Talk'],
+  ['July 2025', 'International Conference on Neutron Scattering (ICNS 2025): “Advanced computer simulations methods for neutron scattering instruments”', 'Talk'],
+  ['July 2025', 'International Conference on Neutron Scattering (ICNS 2025)', 'Poster'],
+  ['June 2025', 'Journées de la Neutronique (JDN 2025)', 'Poster'],
+  ['April 2025', 'ELENA CANS instrumentation workshop', 'Talk'],
+];
+const teaching = [
+  ['December 2026', 'McStas tutor, SFN to ESS School on Time-of-Flight Spectroscopy', 'Institut Laue-Langevin, Grenoble', 'I prepared and gave a hands-on McStas tutorial on simulating guides and choppers, building up to a complete indirect-geometry time-of-flight spectrometer. The audience ranged from Master’s students to instrument staff.'],
+  ['July 2025', 'Examination marker, International Physics Olympiad', 'Société Française de Physique, Paris', 'I graded experimental papers at the 55th Olympiad, using standard assessment criteria.'],
+  ['June to September 2021', 'Private tutor, Physics and Mathematics', 'Famagusta, Cyprus'],
+  ['February to June 2021', 'Grading assistant, General Physics III', 'Aristotle University of Thessaloniki'],
+];
+const scholarships = [
+  ['2024', 'PhD scholarship, Cyprus State Scholarship Foundation (IKYK)'],
+  ['2023', 'France Excellence scholarship for the Master’s degree, Campus France'],
+  ['2023', 'Master’s scholarship, IKYK and Campus France'],
+  ['2019', 'Bachelor’s scholarship, IKYK'],
+];
+const olympiads = [['2019', 'International Chemistry Olympiad, Paris'], ['2018', 'International Physics Olympiad, Lisbon'], ['2018', 'European Statistics Olympiad']];
+const schools = [
+  ['June 2026', 'Advanced School “Inelastic Neutron Scattering” (SISN TNT)'],
+  ['September 2025', '27th Laboratory Course in Neutron Scattering, Forschungszentrum Jülich'],
+  ['November 2024', 'OpenMC, OECD Nuclear Energy Agency'],
+  ['November 2024', 'Python, SCAI, Sorbonne Cluster for Artificial Intelligence'],
+  ['July 2022', 'Culham Plasma Physics Summer School, UK Atomic Energy Authority'],
+];
+---
+<Base title="Research: Kyriakos Karyos" social="research" description="Preprint, theses and reports, talks and posters, teaching, and awards.">
+  <PageHead title="Research" intro="My research asks whether a compact neutron source can support competitive inelastic neutron spectroscopy. I work on it as a PhD researcher at CEA’s Laboratoire Léon Brillouin and Université Paris-Saclay, supervised by Xavier Fabrèges and Victor Balédent. The PhD is in progress, with completion expected in October 2027." />
+  <p class="pad -mt-6 pb-14 text-lg">ORCID: <a class="link" href={links.orcid}>0009-0002-6435-9154</a></p>
+
+  <section class="pad" aria-labelledby="h-pub"><div class="card-box roomy">
+    <h2 id="h-pub" class="display text-5xl md:text-7xl">Publications</h2>
+    <h3 class="mt-8 text-lg font-semibold">Submitted, available as a preprint</h3>
+    <p class="mt-3 max-w-[60ch] text-xl md:text-2xl"><Paper /></p>
+  </div></section>
+
+  <section class="pad pt-14 md:pt-20" aria-labelledby="h-theses">
+    <h2 id="h-theses" class="display text-5xl md:text-7xl">Theses and reports</h2>
+    <p class="mt-4 text-soft">Not peer-reviewed.</p>
+    <div class="mt-8">
+      <div class="spec"><h3>Master’s internship report</h3><div><p>K. Karyos. “Testing the computation of the Doppler Effect on Cross Sections using an Automatic Differentiation Method”. CEA Saclay, academic year 2023–2024. Published on Zenodo in December 2026. <a class="link" href="https://zenodo.org/records/25287971">Zenodo record 25287971</a></p>
+        <p class="mt-3"><a class="link" href={url('/projects/tripoli-5/')} aria-label="Read about this project: TRIPOLI-5">Read about this project</a></p></div></div>
+      <div class="spec"><h3>Bachelor’s thesis</h3><div><p>K. Karyos. “Spectroscopy and Detection of Atmospheric and Nuclear Reactor Neutrons Using a Spherical Proportional Counter”. Aristotle University of Thessaloniki, 2023. Supervisor: Prof. Ilias Savvidis. <a class="link" href="https://zenodo.org/records/25073197">Zenodo record 25073197</a>, with the Greek original and an English edition.</p>
+        <p class="mt-3 text-soft">The English edition (December 2026) is an AI-assisted translation, not a new publication. The Greek original is the authoritative version.</p>
+        <p class="mt-3"><a class="link" href={url('/projects/neutron-detector/')} aria-label="Read about this project: neutron detector">Read about this project</a></p></div></div>
+    </div>
+  </section>
+
+  <section class="pad pt-14 md:pt-20" aria-labelledby="h-talks">
+    <h2 id="h-talks" class="display text-5xl md:text-7xl">Talks and posters</h2>
+    <p class="mt-4 text-soft">Talks and posters presented progress on FANTASTIC unless a title is given.</p>
+    <ul class="mt-8">{talks.map(([d, e, t]) => <li class="spec"><span class="when">{d}</span><span><strong class="font-semibold">{t}.</strong> {e}</span></li>)}</ul>
+  </section>
+
+  <section class="pad pt-14 md:pt-20" aria-labelledby="h-teach">
+    <h2 id="h-teach" class="display text-5xl md:text-7xl">Teaching</h2>
+    <ul class="mt-8">{teaching.map(([d, role, place, text]) => <li class="spec"><span class="when">{d}</span><div><h3 class="font-semibold">{role}</h3><p>{place}</p>{text && <p class="mt-2 text-soft">{text}</p>}</div></li>)}</ul>
+    <h3 class="mt-12 text-2xl font-bold">Peer review</h3>
+    <p class="mt-3 max-w-[60ch] text-lg">I reviewed one paper for the ICANS conference (European Spallation Source ERIC).</p>
+  </section>
+
+  <section class="pad pt-14 md:pt-20" aria-labelledby="h-awards">
+    <h2 id="h-awards" class="display text-5xl md:text-7xl">Awards</h2>
+    <h3 class="mt-8 text-2xl font-bold">Scholarships</h3>
+    <p class="mt-2 text-soft">All awarded on academic merit, each covering the full duration of the degree.</p>
+    <ul class="mt-5">{scholarships.map(([d, t]) => <li class="spec"><span class="when">{d}</span><span>{t}</span></li>)}</ul>
+    <h3 class="mt-12 text-2xl font-bold">Olympiads</h3>
+    <p class="mt-2 text-soft">Represented Cyprus at:</p>
+    <ul class="mt-5">{olympiads.map(([d, t]) => <li class="spec"><span class="when">{d}</span><span>{t}</span></li>)}</ul>
+  </section>
+
+  <section class="pad py-14 md:py-20" aria-labelledby="h-schools">
+    <h2 id="h-schools" class="display text-5xl md:text-7xl">Schools and training</h2>
+    <ul class="mt-8">{schools.map(([d, t]) => <li class="spec"><span class="when">{d}</span><span>{t}</span></li>)}</ul>
+  </section>
+</Base>

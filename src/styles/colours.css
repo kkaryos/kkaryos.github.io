@@ -1,0 +1,147 @@
+/* "Mediterranean" colour scheme. Every colour of the site is defined here. */
+:root {
+  color-scheme: light;
+  /* the palette */
+  --white: #FFFDF7;
+  --navy: #0B2545;
+  --sea: #0067C5;
+  --sun: #FFB703;
+  --sky: #BDE6FF;
+
+  /* "Morning sky": the page background, top to bottom */
+  --bg-top: #BDE6FF;
+  --bg-mid: #FFFDF7;
+  --bg-end: #FFE9AE;
+  --bar: color-mix(in srgb, var(--bg-top) 90%, transparent);   /* sticky header */
+
+  /* cards */
+  --card: #FFFFFF;
+  --card-line: rgb(11 37 69 / .12);
+  --card-shadow: 0 1px 2px rgb(11 37 69 / .04), 0 6px 20px rgb(11 37 69 / .05);
+
+  /* contact form */
+  --field-bg: var(--white);
+  --field-line: #6B7F99;
+  --bad: #B3261E;
+  --good: #14693A;
+
+  /* text and surfaces */
+  --page: var(--white);
+  --ink: var(--navy);
+  --soft: #3C5270;            /* quieter navy for secondary text */
+  --panel: #EDF7FD;           /* very light sky */
+  --line: rgb(11 37 69 / .14);
+  --main: #0058A8;            /* links, active menu item, focus: the sea blue, darkened to stay readable on the sky */
+  --accent: var(--sun);       /* shapes and small details, never text on a light background */
+  --button: var(--sea);
+  --on-button: var(--white);
+  --tag: var(--sky);
+  --on-tag: var(--navy);
+
+  /* follow one neutron */
+  --neutron: var(--sun);
+  --neutron-edge: var(--navy);
+  --route: var(--sea);
+  --crystal: var(--sky);
+
+  /* instrument drawings on the FANTASTIC page */
+  --fast: var(--sun);
+  --slow: var(--sea);
+  --dot-edge: var(--navy);    /* thin outline that keeps yellow visible on white */
+  --rail: #9CCBEA;
+  --disc: var(--navy);
+  --disc-side: #4A6C96;
+
+  /* drawings */
+  --art-main: var(--sea);
+  --art-accent: var(--sun);
+  --art-ink: var(--navy);
+  --art-dim: #A9D3EE;
+
+  /* scientific drawings */
+  --stray: #DB7A00;           /* the accent, darkened so that thin lines stay visible on white */
+  --copper: #B4683C;          /* only for the copper sphere */
+  --gas: color-mix(in oklab, var(--sky) 38%, var(--white));
+  --field: color-mix(in oklab, var(--sea) 32%, var(--white));
+  --concrete: color-mix(in oklab, var(--navy) 16%, var(--white));
+  --tube: var(--sky);
+  --tube-edge: var(--navy);
+  --map-1: var(--sky);        /* intensity steps of the neural network maps, weak to strong */
+  --map-2: color-mix(in oklab, var(--sea) 50%, var(--sky));
+  --map-3: var(--sea);
+  --map-4: color-mix(in oklab, var(--sea) 50%, var(--navy));
+  --map-5: var(--navy);
+
+  /* career flight: two extra tones, everything else is mixed from the palette */
+  --stone: #EBD9BA;
+  --sunset: #F58A62;
+  --day-top: color-mix(in oklab, var(--sea) 62%, var(--sky));
+  --day-low: color-mix(in oklab, var(--sky) 70%, var(--white));
+  --late-top: color-mix(in oklab, var(--sea) 45%, var(--sky));
+  --late-low: color-mix(in oklab, var(--sunset) 62%, var(--sun));
+  --dusk-top: color-mix(in oklab, var(--navy) 72%, var(--sea));
+  --dusk-low: color-mix(in oklab, var(--sunset) 72%, var(--sky));
+  --cliff: var(--white);
+  --cliff-shade: color-mix(in oklab, var(--stone) 72%, var(--sky));
+  --water-far: color-mix(in oklab, var(--sea) 82%, var(--sky));
+  --water-near: color-mix(in oklch, color-mix(in oklab, var(--sea) 30%, var(--sky)) 72%, var(--sun));
+  --sand: color-mix(in oklab, var(--stone) 78%, var(--sun));
+  --sand-edge: color-mix(in oklab, var(--sand) 80%, var(--navy));
+  --shallow: color-mix(in oklab, var(--water-near) 58%, var(--white));
+  --green: color-mix(in oklab, color-mix(in oklch, var(--sea) 42%, var(--sun)) 72%, var(--navy));
+  --skin: color-mix(in oklab, var(--stone) 62%, var(--sunset));
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  /* "Before sunrise" */
+  --bg-top: #071A33;
+  --bg-mid: #0B2545;
+  --bg-end: #1B4468;
+  --field-bg: #0B2545;
+  --field-line: #7F97B5;
+  --bad: #FFB4A9;
+  --good: #9BE3B5;
+  --card: #10305A;
+  --card-line: rgb(255 253 247 / .16);
+  --card-shadow: none;
+  --page: var(--navy);
+  --ink: var(--white);
+  --soft: #BCCBDD;
+  --panel: #123259;
+  --line: rgb(255 253 247 / .18);
+  --main: var(--sky);
+  --button: var(--sun);
+  --on-button: var(--navy);
+  --tag: #21497A;
+  --on-tag: var(--sky);
+  --neutron-edge: var(--white);
+  --route: color-mix(in oklab, var(--sea) 45%, var(--sky));
+  --slow: var(--sky);
+  --dot-edge: transparent;
+  --rail: #3B5E8C;
+  --disc: var(--white);
+  --disc-side: #9DB4CD;
+  --art-main: var(--sky);
+  --art-ink: var(--white);
+  --art-dim: #3F6190;
+  --stray: var(--sun);
+  --copper: #D88A5A;
+  --gas: #1A4272;
+  --field: #41679A;
+  --concrete: #35527B;
+  --tube: #4A74A8;
+  --tube-edge: var(--navy);
+  --map-1: #24508A;
+  --map-2: #3D7FC4;
+  --map-3: #7DB8EA;
+  --map-4: var(--sky);
+  --map-5: var(--white);
+  --day-top: color-mix(in oklab, var(--sea) 70%, var(--navy));
+  --day-low: color-mix(in oklab, var(--sea) 40%, var(--sky));
+  --late-top: color-mix(in oklab, var(--sea) 45%, var(--navy));
+  --late-low: color-mix(in oklab, var(--sunset) 82%, var(--navy));
+  --dusk-top: color-mix(in oklab, var(--navy) 90%, var(--sea));
+  --dusk-low: color-mix(in oklab, var(--sunset) 58%, var(--navy));
+  --cliff: color-mix(in oklab, var(--white) 88%, var(--sea));
+  --water-far: color-mix(in oklab, var(--sea) 80%, var(--navy));
+}

@@ -1,0 +1,12 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ProjectList from '../../components/ProjectList.astro';
+import { projects } from '../../data/home';
+import { projectPages } from '../../data/projectPages';
+const items = projects.map((p, i) => ({ ...p, text: projectPages[i].overview }));
+---
+<Base title="Projects: Kyriakos Karyos" social="projects" description="Neutron spectrometer design, Monte Carlo background simulation, deep learning for S(q,ħω) data, on-the-fly Doppler broadening and neutron detection.">
+  <PageHead title="Projects" intro="My projects cover Monte Carlo neutron transport, neutron instrumentation, machine learning for scattering data, nuclear data and neutron detection." />
+  <div class="pb-16"><ProjectList items={items} heading="h2" /></div>
+</Base>

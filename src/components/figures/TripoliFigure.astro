@@ -1,0 +1,23 @@
+---
+// Kyriakos's own drawings, placed in the page as SVG code so that they use the site's font. The files in src/assets stay as delivered.
+import cardRaw from '../../assets/tripoli5-memory-card.svg?raw';
+import fullRaw from '../../assets/tripoli5-memory-full.svg?raw';
+interface Props { simple?: boolean; class?: string }
+const { simple, class: cls } = Astro.props;
+const inner = (raw: string) => raw.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')
+  .replace(/<(metadata|title|desc)>[\s\S]*?<\/\1>/g, '')
+  // on two lines, clear of the edge of the box
+  .replace(/(<text x="([\d.]+)" y="[\d.]+" font-size=")[\d.]+("[^>]*>)Any temperature</, '$113.5$3<tspan x="$2">Any</tspan><tspan x="$2" dy="16">temperature</tspan><');
+const card = inner(cardRaw), full = inner(fullRaw);
+const alt = 'Schematic. On-the-fly Doppler broadening starts from one cross-section table, so no table is stored for every temperature. Automatic differentiation adds the derivative with respect to temperature.';
+const altCard = 'Schematic. Left: tables stored for every temperature fill the memory. Right: one table is stored, and cross sections at other temperatures are calculated when needed.';
+---
+<div class:list={['given two', simple ? cls : 'small-only']} role="img" aria-label={altCard}>
+  <svg viewBox="8 12 290 292" aria-hidden="true" set:html={card} /><svg viewBox="304 12 290 292" aria-hidden="true" set:html={card} />
+</div>
+{!simple && <div class="given wide-only" role="img" aria-label={alt}><svg viewBox="14 14 1046 330" aria-hidden="true" set:html={full} /></div>}
+<style>
+  .given { background: #fff; border-radius: 10px; overflow: hidden; } .given svg { display: block; width: 100%; height: auto; font-family: var(--font-sans); }
+  .two { display: grid; gap: 1rem; } @media (min-width: 30rem) { .two { grid-template-columns: 1fr 1fr; gap: 0; } }
+  .wide-only { display: none; } @media (min-width: 64rem) { .wide-only { display: block; } .small-only { display: none; } }
+</style>

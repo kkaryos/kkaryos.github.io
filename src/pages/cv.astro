@@ -1,0 +1,115 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import Logo from '../components/Logo.astro';
+import { links } from '../data/home';
+import { url } from '../lib/url';
+import { summary, work, education, volunteering, awards, publications, conferences, training, skills, languages, type Row } from '../data/cv';
+const go = (h: string) => h.startsWith('/') ? url(h) : h;
+const menu = [['work', 'Work'], ['education', 'Education'], ['volunteering', 'Volunteering'], ['awards', 'Awards'], ['publications', 'Publications'], ['conferences', 'Conferences'], ['training', 'Training'], ['skills', 'Skills'], ['languages', 'Languages']];
+const timelines = [{ id: 'work', title: 'Work experience', items: work }, { id: 'education', title: 'Education', items: education }, { id: 'volunteering', title: 'Volunteering', items: volunteering }];
+const lists: { id: string; title: string; note?: string; groups: { title?: string; note?: string; rows: Row[] }[] }[] = [
+  { id: 'awards', title: 'Honours and awards', groups: awards },
+  { id: 'publications', title: 'Publications and theses', groups: [{ rows: publications }] },
+  { id: 'conferences', title: 'Conferences and seminars', note: 'Unless a title is given, talks and posters presented progress on the FANTASTIC research.', groups: [{ rows: conferences }] },
+  { id: 'training', title: 'Training and certifications', groups: training },
+];
+---
+<Base title="CV: Kyriakos Karyos" social="cv" description="Full CV of Kyriakos Karyos: work, education, volunteering, awards, publications, conferences, training, skills and languages.">
+  <PageHead title="CV" intro={summary} />
+  <p class="pad -mt-6 pb-10 flex flex-wrap gap-x-6 gap-y-2 text-lg"><a class="link" href={links.linkedin}>LinkedIn</a><a class="link" href={links.github}>GitHub</a></p>
+  <div class="cv pad">
+    <nav class="jump" aria-label="CV sections"><ul>{menu.map(([id, t]) => <li><a href={`#${id}`}>{t}</a></li>)}</ul></nav>
+    <div class="body">
+      {timelines.map((s) => (
+        <section id={s.id} aria-labelledby={`h-${s.id}`}>
+          <h2 id={`h-${s.id}`} class="display">{s.title}</h2>
+          <ol class="timeline">{s.items.map((e) => (
+            <li class="entry card-box">
+              <p class="when">{e.when}</p>
+              <div>
+                <div class="top"><div><h3>{e.title}</h3><p class="org">{e.org}</p>{e.place && <p class="place">{e.place}</p>}</div>{e.logo && <Logo name={e.logo} />}</div>
+                <p class="short">{e.short}</p>
+                {e.links && <p class="links">{e.links.map(([t, h]) => <a class="link" href={go(h)}>{t}</a>)}</p>}
+                {e.more && <details><summary><span class="closed">More details</span><span class="opened">Fewer details</span><span class="sr-only">: {e.title}</span></summary>
+                  <div class="more">{e.more.map((b) => <Fragment>{b.title && <h4>{b.title}</h4>}{b.text && <p set:html={b.text} />}{b.list && <ul>{b.list.map((x) => <li set:html={x} />)}</ul>}</Fragment>)}</div></details>}
+              </div>
+            </li>))}</ol>
+        </section>))}
+      {lists.map((s) => (
+        <section id={s.id} aria-labelledby={`h-${s.id}`}>
+          <h2 id={`h-${s.id}`} class="display">{s.title}</h2>
+          {s.note && <p class="note">{s.note}</p>}
+          {s.groups.map((g) => { const T = g.title ? 'h4' : 'h3'; return <Fragment>
+            {g.title && <h3 class="group">{g.title}</h3>}{g.note && <p class="note">{g.note}</p>}
+            <ul class="rows card-box">{g.rows.map((r) => <li class="entry"><p class="when">{r.when}</p><div><T class="row-title" set:html={r.title} />{r.note && <p class="org" set:html={r.note} />}{r.links && <p class="links">{r.links.map(([t, h]) => <a class="link" href={h}>{t}</a>)}</p>}{r.more && <details><summary><span class="closed">More details</span><span class="opened">Fewer details</span><span class="sr-only">: <Fragment set:html={r.title} /></span></summary><p class="more org">{r.more}</p></details>}</div></li>)}</ul>
+          </Fragment>; })}
+        </section>))}
+      <section id="skills" aria-labelledby="h-skills"><h2 id="h-skills" class="display">Technical skills</h2>
+        <dl class="card-box">{skills.map(([k, v]) => <div class="entry"><dt class="when">{k}</dt><dd>{v}</dd></div>)}</dl></section>
+      <section id="languages" aria-labelledby="h-languages"><h2 id="h-languages" class="display">Languages</h2>
+        <div class="scroll card-box" tabindex="0" role="region" aria-labelledby="h-languages"><table>
+          <thead><tr>{['Language', 'Overall', 'Listening', 'Reading', 'Spoken interaction', 'Spoken production', 'Writing'].map((h) => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>{languages.map(([l, ...v]) => <tr><th scope="row">{l}</th>{v.map((x) => <td>{x}</td>)}</tr>)}</tbody></table></div>
+        <p class="note">Nationality: Cypriot, EU citizen. Driving licence: category B.</p></section>
+    </div>
+  </div>
+</Base>
+<script>
+  // The jump menu sits just below the site header, and marks the section being read.
+  const header = document.querySelector<HTMLElement>('.site-header')!, nav = document.querySelector<HTMLElement>('.jump')!;
+  const links = [...nav.querySelectorAll('a')], parts = links.map((a) => document.getElementById(a.hash.slice(1))!);
+  const place = () => document.documentElement.style.setProperty('--header', `${header.offsetHeight}px`);
+  new ResizeObserver(place).observe(header);
+  let queued = false;
+  const mark = () => {
+    queued = false;
+    const end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+    const i = end ? parts.length - 1 : parts.findLastIndex((p) => p.getBoundingClientRect().top < innerHeight * .35);
+    links.forEach((a, k) => {
+      if (k !== i) return a.removeAttribute('aria-current');
+      if (a.getAttribute('aria-current')) return;
+      a.setAttribute('aria-current', 'location');
+      if (nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: a.offsetLeft - 24 });
+    });
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(mark); } }, { passive: true });
+  mark();
+</script>
+<style>
+  .cv { padding-bottom: 5rem; }
+  .jump { position: sticky; z-index: 20; top: var(--header, 4.2rem); margin-inline: calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; background: color-mix(in srgb, var(--page) 90%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); scrollbar-width: none; }
+  .jump ul { display: flex; gap: 1.5rem; width: max-content; }
+  .jump a { display: block; padding-block: .8rem; color: var(--soft); white-space: nowrap; }
+  .jump a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: .3em; }
+  .jump a[aria-current] { color: var(--main); font-weight: 600; box-shadow: inset 0 -3px var(--main); }
+  .jump a:focus-visible { outline-offset: -3px; }
+  section { padding-top: 3rem; scroll-margin-top: 1rem; }
+  h2 { font-size: clamp(2.6rem, 5vw, 4rem); margin-bottom: 1.5rem; }
+  .group { font-size: 1.375rem; font-weight: 700; margin: 2.2rem 0 .8rem; } h2 + .group { margin-top: 0; }
+  .note { max-width: 62ch; margin-bottom: 1rem; color: var(--soft); }
+  .timeline { display: grid; gap: 1.1rem; }
+  .entry { display: grid; gap: .3rem; padding: 1.4rem 1.15rem; }
+  .rows, dl { padding-inline: 1.15rem; } .rows .entry, dl .entry { padding: 1.1rem 0; } .entry + .entry:not(.card-box) { border-top: 1px solid var(--line); }
+  .when { color: var(--soft); font-weight: 500; } .when:empty { display: none; }
+  h3 { font-size: 1.375rem; font-weight: 700; } .row-title { font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+  .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem 2rem; } .top > div { flex: 1 1 18rem; } .top :global(.logo) { flex: none; align-self: flex-start; margin-top: .3rem; }
+  .org { margin-top: .3rem; font-weight: 500; overflow-wrap: anywhere; } .rows .org { font-weight: 400; color: var(--soft); max-width: 68ch; } .place { color: var(--soft); }
+  .short { margin-top: .7rem; max-width: 66ch; }
+  .links { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: .7rem; }
+  details { margin-top: .9rem; }
+  summary { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .3rem 1rem; border: 1.5px solid var(--main); border-radius: 6px; font-weight: 600; list-style: none; }
+  summary::-webkit-details-marker { display: none; } summary:hover { background: var(--panel); }
+  .opened, details[open] .closed { display: none; } details[open] .opened { display: inline; }
+  .more { max-width: 70ch; padding-top: 1.2rem; } .more > * + * { margin-top: .9rem; }
+  .more h4 { margin-top: 2.2rem; font-size: 1.125rem; font-weight: 700; }
+  .more ul { list-style: disc; padding-left: 1.2rem; } .more li + li { margin-top: .5rem; } .more li::marker { color: var(--main); }
+  .scroll { overflow-x: auto; margin-bottom: 1.5rem; padding: .4rem 1.15rem; } tbody tr:last-child > * { border-bottom: 0; } table { border-collapse: collapse; min-width: 44rem; width: 100%; text-align: left; }
+  th, td { padding: .8rem 1rem .8rem 0; border-bottom: 1px solid var(--line); } thead th { color: var(--soft); font-weight: 500; } tbody th { font-weight: 600; }
+  @media (min-width: 48rem) { .timeline .entry { padding: 1.7rem 1.8rem; } .rows, dl, .scroll { padding-inline: 1.8rem; } .entry { grid-template-columns: 10.5rem minmax(0, 1fr); gap: 2rem; } .when:empty { display: block; } }
+  @media (min-width: 72rem) {
+    .cv { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 4rem; }
+    .jump { align-self: start; top: calc(var(--header, 4.2rem) + 2rem); margin: 3rem 0 0; padding: 0; border: 0; overflow: visible; background: none; backdrop-filter: none; } .jump ul { display: block; width: auto; }
+    .jump a { padding: .45rem 0 .45rem 1rem; } .jump a[aria-current] { box-shadow: inset 3px 0 var(--main); }
+  }
+</style>

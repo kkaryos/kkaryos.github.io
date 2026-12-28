@@ -1,0 +1,60 @@
+---
+import '@fontsource-variable/instrument-sans/standard.css';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '../styles/global.css';
+import { links } from '../data/home';
+import { url } from '../lib/url';
+interface Props { title: string; description: string; social: string }
+const { title, description, social } = Astro.props;
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const image = Astro.site ? new URL(url(`/social/${social}.png`), Astro.site).href : url(`/social/${social}.png`);
+const nav = [['Home', '/'], ['Projects', '/projects/'], ['Research', '/research/'], ['CV', '/cv/'], ['Contact', '/contact/']].map(([l, h]) => [l, url(h)]);
+const current = (h: string) => h === here ? 'page' : h === url('/projects/') && here.startsWith(h) ? 'true' : undefined;
+---
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta property="og:type" content="website" />
+    {Astro.site ? <link rel="canonical" href={new URL(here, Astro.site).href} /> : <meta name="robots" content="noindex" />}
+    <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      try { const t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
+    </script>
+  </head>
+  <body class={social === 'home' && 'home'}>
+    <a class="skip" href="#main">Skip to main content</a>
+    <header class="site-header">
+      <a class="mark" href={url('/')}>Kyriakos Karyos</a>
+      <nav aria-label="Main"><ul>{nav.map(([label, href]) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}</ul></nav>
+      <button type="button" class="theme icon-btn js-only" aria-label="Switch to light mode">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" /></svg>
+      </button>
+    </header>
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="site-footer">
+      <span>Kyriakos Karyos</span>
+      <a href={links.github}>GitHub</a><a href={links.linkedin}>LinkedIn</a><a href={links.orcid}>ORCID</a><a href={url('/privacy/')}>Privacy</a>
+      <small>Logos belong to their respective owners.</small>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('.theme')!;
+      const label = () => button.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} mode`);
+      button.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+        label();
+      });
+      label();
+    </script>
+  </body>
+</html>

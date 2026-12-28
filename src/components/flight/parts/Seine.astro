@@ -1,0 +1,10 @@
+---
+interface Props { sea?: string }
+const { sea = 'pa-sea' } = Astro.props;
+---
+  <g data-layer="river">
+    <g fill="var(--green)"><path d="M0 652C40 628 80 632 110 640C150 620 200 626 240 642C290 622 330 632 380 644C430 626 480 634 520 646C570 626 640 632 690 646C730 630 780 634 830 648H1190C1230 628 1290 630 1330 644C1370 628 1410 632 1440 640C1500 624 1560 634 1620 646C1700 626 1800 634 2400 642V660H0Z" /><path d="M0 652H2400V662H0Z" fill="var(--navy)" opacity=".3" /></g>
+    <rect y="658" width="2400" height="800" fill={`url(#${sea})`} />
+    <path d="M0 656H2400V674H0Z" fill="color-mix(in oklab, var(--stone) 62%, var(--navy))" />
+    <g fill="var(--sun)" opacity=".6"><rect x="960" y="690" width="100" height="5" rx="2.500" /><rect x="976" y="704" width="70" height="5" rx="2.500" /><rect x="1220" y="692" width="50" height="5" rx="2.500" /><rect x="600" y="694" width="60" height="5" rx="2.500" /><rect x="330" y="690" width="44" height="5" rx="2.500" /></g>
+  </g>

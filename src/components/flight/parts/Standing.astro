@@ -1,0 +1,16 @@
+---
+// The same traveller on his feet, waving. Feet at (80, 246).
+import Head from './Head.astro';
+interface Props { class?: string; cap?: boolean }
+---
+<svg class={Astro.props.class} viewBox="0 0 180 250" aria-hidden="true" focusable="false" stroke-linejoin="round" stroke-linecap="round">
+  <g transform="translate(-58 -2)"><path d="M104 74C94 40 112 22 138 24C164 20 180 38 172 58V84Q160 101 138 101Q110 100 104 74ZM128 27q8-14 22-10q-8 2-8 9z" fill="var(--white)" stroke="var(--white)" stroke-width="10" /></g>
+  <path d="M60 106q-24 0-26 26v28q0 12 14 12h20z" fill="var(--sunset)" stroke="var(--navy)" stroke-width="3" />
+  <g class="scarf"><path d="M70 96C48 84 36 104 18 92L12 110C32 122 48 102 68 112Z" fill="var(--sun)" stroke="var(--navy)" stroke-width="3" /></g>
+  <path d="M62 168h15l-1 66h-15zM84 168h15l3 66h-15z" fill="var(--navy)" stroke="var(--navy)" stroke-width="3" /><path d="M58 234h20q8 2 8 12H58zM86 234h20q8 2 8 12H86z" fill="var(--white)" stroke="var(--navy)" stroke-width="3" />
+  <path d="M60 104q20-10 40 0q6 34 2 70H58q-4-36 2-70z" fill="var(--sea)" stroke="var(--navy)" stroke-width="3" /><path d="M66 104v48" stroke="var(--sunset)" stroke-width="8" />
+  <path d="M64 118q-6 22 4 42" fill="none" stroke="var(--navy)" stroke-width="17" /><path d="M64 118q-6 22 4 38" fill="none" stroke="var(--sea)" stroke-width="11" /><circle cx="69" cy="163" r="8" fill="var(--skin)" stroke="var(--navy)" stroke-width="3" />
+  <g class="wave-arm"><path d="M98 118q22 4 34-26" fill="none" stroke="var(--navy)" stroke-width="17" /><path d="M98 118q22 4 33-23" fill="none" stroke="var(--sea)" stroke-width="11" /><path d="M126 88q-6-16 4-20q14-4 14 10q0 12-10 14z" fill="var(--skin)" stroke="var(--navy)" stroke-width="3" /></g>
+  <path d="M58 94q20 14 40 0v12q-20 12-40 0z" fill="var(--sun)" stroke="var(--navy)" stroke-width="3" />
+  <g transform="translate(-58 -4)"><Head cap={Astro.props.cap} /></g>
+</svg>

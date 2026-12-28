@@ -1,0 +1,9 @@
+---
+import Logo, { type Name } from './Logo.astro';
+interface Props { at: Name[]; tool?: Name; verb?: string }
+const { at, tool, verb = 'Built with' } = Astro.props;
+---
+<div class="made">
+  <p><span>Carried out at</span>{at.map((n) => <Logo name={n} />)}</p>
+  {tool && <p><span>{verb}</span><Logo name={tool} /></p>}
+</div>

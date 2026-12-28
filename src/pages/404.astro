@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+<Base title="Page not found: Kyriakos Karyos" description="The page you want does not exist." social="home">
+  <div class="pad py-24">
+    <h1 class="display max-w-[14ch] text-[clamp(3.2rem,9vw,8rem)]">This neutron missed the detector.</h1>
+    <p class="mt-8 text-xl">The page you want does not exist.</p>
+    <p class="mt-8"><a class="btn btn-solid" href={url('/')}>Go back to the home page</a></p>
+  </div>
+</Base>

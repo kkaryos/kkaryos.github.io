@@ -1,0 +1,18 @@
+---
+// Small collectables. Decorative.
+interface Props { name: 'medal' | 'cap'; class?: string }
+const { name } = Astro.props;
+---
+{name === 'medal' && (
+  <svg class={Astro.props.class} viewBox="0 0 80 110" aria-hidden="true" focusable="false">
+    <path d="M14 2L34 50L46 46L30 2Z" fill="var(--sea)" /><path d="M66 2L46 50L34 46L50 2Z" fill="var(--white)" />
+    <circle cx="40" cy="74" r="32" fill="var(--sun)" stroke="var(--navy)" stroke-width="3" /><circle cx="40" cy="74" r="4.500" fill="var(--navy)" />
+    <g fill="none" stroke="var(--navy)" stroke-width="2.500">{[0, 60, 120].map((a) => <ellipse cx="40" cy="74" rx="22" ry="8.500" transform={`rotate(${a} 40 74)`} />)}</g>
+  </svg>
+)}
+{name === 'cap' && (
+  <svg class={Astro.props.class} viewBox="0 0 130 100" aria-hidden="true" focusable="false" stroke-linejoin="round">
+    <path d="M34 46V70Q65 90 96 70V46Z" fill="var(--sea)" stroke="var(--navy)" stroke-width="3" /><path d="M65 12L126 40L65 66L4 40Z" fill="var(--navy)" stroke="var(--white)" stroke-width="3" />
+    <path d="M65 40L108 50V78" fill="none" stroke="var(--sun)" stroke-width="4" /><circle cx="108" cy="82" r="6" fill="var(--sun)" />
+  </svg>
+)}
