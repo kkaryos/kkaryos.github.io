@@ -12,7 +12,7 @@ export const work: Entry[] = [
     short: 'I design, simulate and optimise FANTASTIC, an indirect-geometry time-of-flight neutron spectrometer for ICONE, a high-current accelerator-driven neutron source.',
     links: [['Project: FANTASTIC', '/projects/fantastic/'], ['Project: background model', '/projects/background-model/'], ['Project: neural network', '/projects/neural-network/']],
     more: [
-      { text: '4 October 2024 to present, on a fixed-term contract to 4 October 2027. Full-time, paid. PhD supervisors: Xavier Fabrèges and Victor Balédent.' },
+      { text: '4 October 2024 to present, on a fixed-term contract to 4 October 2027. Full-time, paid. PhD supervisors: Xavier Fabrèges and Frédéric Ott.' },
       { text: 'The work covers the full instrument, from neutron extraction at the moderator to detection and reconstruction of S(Q,ω). Its aim is to show that a compact accelerator-driven source can support competitive inelastic neutron spectroscopy.' },
       { list: [
         '<b>Scientific computing:</b> Python workflows for running simulations, numerical analysis and automated data processing.',
@@ -100,7 +100,7 @@ export const work: Entry[] = [
 export const education: Entry[] = [
   { when: 'Oct 2024 – Oct 2027 (expected)', title: 'PhD (in progress), Neutron Instrumentation and Computational Physics', org: 'Université Paris-Saclay, research at CEA, Laboratoire Léon Brillouin', place: 'Gif-sur-Yvette, France',
     short: 'Research on the design, simulation and optimisation of the FANTASTIC neutron spectrometer.', links: [['Project: FANTASTIC', '/projects/fantastic/']],
-    more: [{ text: 'Supervisors: Xavier Fabrèges and Victor Balédent. The work is described in detail under <a class="link" href="#work">Work experience</a>.' }] },
+    more: [{ text: 'Supervisors: Xavier Fabrèges and Frédéric Ott. The work is described in detail under <a class="link" href="#work">Work experience</a>.' }] },
   { when: 'Sep 2023 – Aug 2024', title: 'Master’s Degree in Nuclear Energy, Nuclear Reactor Physics and Engineering', org: 'Institut Polytechnique de Paris (with INSTN)', place: 'Gif-sur-Yvette, France', logo: 'ipp',
     short: 'One-year programme in nuclear engineering, with a strong focus on reactor physics and numerical simulation.',
     more: [{ text: '1 September 2023 to 30 August 2024. EQF level 7, 60 ECTS. The programme covered the theoretical and practical aspects of nuclear engineering.', list: [
